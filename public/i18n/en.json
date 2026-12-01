@@ -51,6 +51,19 @@
     "draftClear": "Create plot: no crossings found",
     "draftCrossing": "Create plot: crosses a registered plot"
   },
+  "plotSearch": {
+    "label": "Find a plot by its beneficiary",
+    "number": "Beneficiary document number",
+    "placeholder": "Beneficiary document",
+    "search": "Find plot",
+    "notFound": "This beneficiary has no registered plot.",
+    "failed": "The search could not be completed. Check your connection and try again.",
+    "documentTypes": {
+      "DNI": "DNI",
+      "FOREIGNER_ID_CARD": "CE",
+      "PASSPORT": "Passport"
+    }
+  },
   "plotDetail": {
     "title": "Plot details",
     "close": "Close",

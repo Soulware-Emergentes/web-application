@@ -13,11 +13,12 @@ import { EMPTY, Subject, catchError, debounceTime, mergeMap, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoadedCells } from './loaded-cells';
 import { Cell, cellsAround } from './plot-cells';
-import { CreatePlotOutcome, DraftedPlot, perimeterOf, samePerimeter } from './plot-draft';
+import { CreatePlotOutcome, DraftedPlot, perimeterOf, perimeterOfRegistered, samePerimeter } from './plot-draft';
 import { MarkedPlots, addPlotLayers, markPlots, onPlotClick, selectPlot, showPlots } from './plot-layers';
 import { PlotDetailPanel } from './plot-detail-panel';
-import { addPlotPreviewLayer, flyToPlotPreview, glideToPlotPreview, showPlotPreview } from './plot-preview-layer';
-import { PlotsApi } from './plots-api';
+import { addPlotPreviewLayer, flyToPlot, flyToPlotPreview, glideToPlotPreview, showPlotPreview } from './plot-preview-layer';
+import { PlotsApi, RegisteredPlot } from './plots-api';
+import { PlotSearch } from './plot-search';
 import { CreatePlotDialog } from './create-plot-dialog';
 import { PlotRegisteredDialog } from './plot-registered-dialog';
 
@@ -34,6 +35,8 @@ const SETTLE_MS = 250;
 const PARALLEL_REQUESTS = 6;
 /** How long a plot just registered stays set apart from the rest. */
 const REGISTERED_MARK_MS = 6000;
+/** How long a notice stays over the map. */
+const NOTICE_MS = 4000;
 const NO_MARKED_PLOTS: MarkedPlots = { crossed: [], registered: [] };
 
 /** Where the drafted plot is kept for the life of the tab. */
@@ -53,20 +56,28 @@ const DRAFT_LABELS: Record<DraftCheck, string> = {
 @Component({
   selector: 'app-plot-map',
   host: { class: 'block h-full' },
-  imports: [NgOptimizedImage, PlotDetailPanel, TranslocoPipe],
+  imports: [NgOptimizedImage, PlotDetailPanel, PlotSearch, TranslocoPipe],
   template: `
     <main class="relative h-full w-full">
       <div #map class="h-full w-full"></div>
 
       <!-- Anything laid over the map goes here; only what it holds takes clicks, the rest reach the map. -->
       <div class="pointer-events-none absolute inset-0">
-        @if (selectedPlot(); as plotId) {
-          <app-plot-detail-panel
-            class="pointer-events-auto absolute top-[10px] left-[10px] max-h-[calc(100%-20px)]"
-            [plotId]="plotId"
-            (closed)="selectedPlot.set(null)"
-          />
-        }
+        <!-- The search, with the selected plot's details under it, never taller than the map. -->
+        <div class="absolute top-[10px] left-[10px] flex max-h-[calc(100%-20px)] flex-col gap-sm">
+          <app-plot-search class="pointer-events-auto shrink-0" (found)="showFoundPlot($event)" (notice)="showNotice($event)" />
+          @if (selectedPlot(); as plotId) {
+            <app-plot-detail-panel class="pointer-events-auto min-h-0" [plotId]="plotId" (closed)="selectedPlot.set(null)" />
+          }
+        </div>
+        <!-- Always there, so screen readers hear each notice as it comes. -->
+        <div class="absolute bottom-xl left-1/2 max-w-[calc(100%-2rem)] -translate-x-1/2" role="status" aria-live="polite">
+          @if (notice(); as message) {
+            <p class="rounded-md bg-bg-inverse px-lg py-sm text-body-sm text-text-on-inverse shadow-md">
+              {{ message | transloco }}
+            </p>
+          }
+        </div>
         @if (refusedFor(); as crossedPlots) {
           <div
             role="alert"
@@ -169,6 +180,9 @@ export class PlotMap {
   /** How many registered plots sgt last refused the drafted plot for crossing; null once dismissed. */
   protected readonly refusedFor = signal<number | null>(null);
   private unmarkRegistered: ReturnType<typeof setTimeout> | undefined;
+  /** A short message shown over the map, as its translation key. */
+  protected readonly notice = signal<string | null>(null);
+  private hideNotice: ReturnType<typeof setTimeout> | undefined;
 
   /**
    * The plot last looked at from the form, shown on the map until the form closes again with
@@ -220,7 +234,10 @@ export class PlotMap {
         selectPlot(map, this.selectedPlot());
       }
     });
-    this.destroyRef.onDestroy(() => clearTimeout(this.unmarkRegistered));
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.unmarkRegistered);
+      clearTimeout(this.hideNotice);
+    });
 
     afterNextRender(() => {
       const map = new MapLibreMap({
@@ -257,6 +274,22 @@ export class PlotMap {
     const perimeter = this.preview();
     if (map && perimeter) {
       glideToPlotPreview(map, perimeter);
+    }
+  }
+
+  /** Shows a short message over the map for a few seconds. */
+  protected showNotice(message: string): void {
+    clearTimeout(this.hideNotice);
+    this.notice.set(message);
+    this.hideNotice = setTimeout(() => this.notice.set(null), NOTICE_MS);
+  }
+
+  /** Brings the plot a search found into view and shows its details. */
+  protected showFoundPlot(plot: RegisteredPlot): void {
+    this.selectedPlot.set(plot.id);
+    const map = this.loadedMap();
+    if (map) {
+      flyToPlot(map, perimeterOfRegistered(plot));
     }
   }
 

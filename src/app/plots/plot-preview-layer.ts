@@ -1,5 +1,5 @@
 import type { Polygon } from 'geojson';
-import { ExpressionSpecification, GeoJSONSource, LngLatBounds, Map as MapLibreMap } from 'maplibre-gl';
+import { ExpressionSpecification, GeoJSONSource, LngLat, LngLatBounds, Map as MapLibreMap } from 'maplibre-gl';
 
 const SOURCE = 'plot-preview';
 const FIT_PADDING_PIXELS = 80;
@@ -73,6 +73,38 @@ export function flyToPlotPreview(map: MapLibreMap, perimeter: Polygon | null): v
       easing: holdThenZoom,
     });
   }
+}
+
+/**
+ * The zoom levels a trip has to cover to take the whole of {@link FIT_DURATION_MS}: about from the
+ * whole country down to a district. Shorter trips take a share of it, down to {@link SHORTEST_FLY_MS}.
+ */
+const FULL_TRIP_ZOOM_LEVELS = 8;
+const SHORTEST_FLY_MS = 700;
+
+/**
+ * Flies to a plot the way {@link flyToPlotPreview} does, in a time that grows with how far the map
+ * has to go, so a plot nearly in view comes at once and one across the country takes the whole way.
+ */
+export function flyToPlot(map: MapLibreMap, perimeter: Polygon): void {
+  const bounds = boundsOf(perimeter);
+  const fit = { padding: FIT_PADDING_PIXELS, maxZoom: FIT_MAX_ZOOM };
+  const camera = map.cameraForBounds(bounds, fit);
+  const duration = camera ? flyTimeTo(map, LngLat.convert(camera.center!), camera.zoom!) : FIT_DURATION_MS;
+  map.fitBounds(bounds, { ...fit, duration, easing: holdThenZoom });
+}
+
+/**
+ * How long the way to a view takes, from the zoom levels it climbs or drops and how many screens it
+ * pans across, each screen counting as one zoom level.
+ */
+function flyTimeTo(map: MapLibreMap, center: LngLat, zoom: number): number {
+  const canvas = map.getCanvas();
+  const screen = Math.max(canvas.clientWidth, canvas.clientHeight) || 1;
+  const panned = map.project(center).dist(map.project(map.getCenter())) / screen;
+  const trip = Math.abs(zoom - map.getZoom()) + Math.log2(1 + panned);
+  const share = Math.min(1, trip / FULL_TRIP_ZOOM_LEVELS);
+  return Math.max(SHORTEST_FLY_MS, share * FIT_DURATION_MS);
 }
 
 /**

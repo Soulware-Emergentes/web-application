@@ -51,6 +51,19 @@
     "draftClear": "Crear terreno: sin cruces",
     "draftCrossing": "Crear terreno: se cruza con un terreno registrado"
   },
+  "plotSearch": {
+    "label": "Buscar un terreno por su beneficiario",
+    "number": "Número de documento del beneficiario",
+    "placeholder": "Documento del beneficiario",
+    "search": "Buscar terreno",
+    "notFound": "Este beneficiario no tiene un terreno registrado.",
+    "failed": "No se pudo completar la búsqueda. Revisa tu conexión e inténtalo de nuevo.",
+    "documentTypes": {
+      "DNI": "DNI",
+      "FOREIGNER_ID_CARD": "CE",
+      "PASSPORT": "Pasaporte"
+    }
+  },
   "plotDetail": {
     "title": "Detalle del terreno",
     "close": "Cerrar",
