@@ -14,3 +14,10 @@ export const DOCUMENT_NUMBER_FORMATS: Record<LegalDocumentType, RegExp> = {
   FOREIGNER_ID_CARD: /^[A-Za-z0-9]{9,12}$/,
   PASSPORT: /^[A-Za-z0-9]{6,12}$/,
 };
+
+/** The longest number each kind of document carries, as {@link DOCUMENT_NUMBER_FORMATS} allows. */
+export const DOCUMENT_NUMBER_MAX_LENGTHS: Record<LegalDocumentType, number> = {
+  DNI: 8,
+  FOREIGNER_ID_CARD: 12,
+  PASSPORT: 12,
+};

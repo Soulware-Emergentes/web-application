@@ -8,7 +8,8 @@ export function centresOf(plots: FeatureCollection<Polygon>): FeatureCollection<
       (plot): Feature<Point> => ({
         type: 'Feature',
         id: plot.id,
-        properties: {},
+        // The id as a property too, since MapLibre only keeps feature ids that are numbers.
+        properties: { id: plot.id },
         geometry: { type: 'Point', coordinates: centreOf(plot.geometry) },
       }),
     ),
