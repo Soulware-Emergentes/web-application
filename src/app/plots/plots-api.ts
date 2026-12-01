@@ -53,6 +53,10 @@ export class PlotsApi {
     });
   }
 
+  byId(id: string): Observable<RegisteredPlot> {
+    return this.http.get<RegisteredPlot>(`${environment.sgt.api}/plots/${encodeURIComponent(id)}`);
+  }
+
   register(plot: PlotRegistration): Observable<RegisteredPlot> {
     return this.http.post<RegisteredPlot>(`${environment.sgt.api}/plots`, plot);
   }

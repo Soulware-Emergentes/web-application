@@ -14,7 +14,8 @@ import { environment } from '../../environments/environment';
 import { LoadedCells } from './loaded-cells';
 import { Cell, cellsAround } from './plot-cells';
 import { CreatePlotOutcome, DraftedPlot, perimeterOf, samePerimeter } from './plot-draft';
-import { MarkedPlots, addPlotLayers, markPlots, showPlots } from './plot-layers';
+import { MarkedPlots, addPlotLayers, markPlots, onPlotClick, selectPlot, showPlots } from './plot-layers';
+import { PlotDetailPanel } from './plot-detail-panel';
 import { addPlotPreviewLayer, flyToPlotPreview, glideToPlotPreview, showPlotPreview } from './plot-preview-layer';
 import { PlotsApi } from './plots-api';
 import { CreatePlotDialog } from './create-plot-dialog';
@@ -52,13 +53,20 @@ const DRAFT_LABELS: Record<DraftCheck, string> = {
 @Component({
   selector: 'app-plot-map',
   host: { class: 'block h-full' },
-  imports: [NgOptimizedImage, TranslocoPipe],
+  imports: [NgOptimizedImage, PlotDetailPanel, TranslocoPipe],
   template: `
     <main class="relative h-full w-full">
       <div #map class="h-full w-full"></div>
 
       <!-- Anything laid over the map goes here; only what it holds takes clicks, the rest reach the map. -->
       <div class="pointer-events-none absolute inset-0">
+        @if (selectedPlot(); as plotId) {
+          <app-plot-detail-panel
+            class="pointer-events-auto absolute top-[10px] left-[10px] max-h-[calc(100%-20px)]"
+            [plotId]="plotId"
+            (closed)="selectedPlot.set(null)"
+          />
+        }
         @if (refusedFor(); as crossedPlots) {
           <div
             role="alert"
@@ -156,6 +164,8 @@ export class PlotMap {
   /** Each time the view comes to rest, or its plots have to be asked for again. */
   private readonly settledViews = new Subject<void>();
   private readonly markedPlots = signal<MarkedPlots>(NO_MARKED_PLOTS);
+  /** The plot whose details show, by id. */
+  protected readonly selectedPlot = signal<string | null>(null);
   /** How many registered plots sgt last refused the drafted plot for crossing; null once dismissed. */
   protected readonly refusedFor = signal<number | null>(null);
   private unmarkRegistered: ReturnType<typeof setTimeout> | undefined;
@@ -204,6 +214,12 @@ export class PlotMap {
         markPlots(map, this.markedPlots());
       }
     });
+    effect(() => {
+      const map = this.loadedMap();
+      if (map) {
+        selectPlot(map, this.selectedPlot());
+      }
+    });
     this.destroyRef.onDestroy(() => clearTimeout(this.unmarkRegistered));
 
     afterNextRender(() => {
@@ -222,11 +238,14 @@ export class PlotMap {
           label: token('--color-text-on-primary'),
           crossed: token('--color-status-error-pressed'),
           registered: token('--color-status-success'),
+          selected: token('--color-map-terreno-seleccionado'),
+          selectedFill: token('--color-map-relleno-seleccionado'),
         });
         addPlotPreviewLayer(map, {
           plot: token('--color-status-success'),
           crossing: token('--color-status-error'),
         });
+        onPlotClick(map, (id) => this.selectedPlot.set(id));
         this.showPlotsInView(map);
         this.loadedMap.set(map);
       });

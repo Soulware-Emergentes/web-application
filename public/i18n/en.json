@@ -51,6 +51,20 @@
     "draftClear": "Create plot: no crossings found",
     "draftCrossing": "Create plot: crosses a registered plot"
   },
+  "plotDetail": {
+    "title": "Plot details",
+    "close": "Close",
+    "loading": "Loading plot",
+    "loadFailed": "The plot could not be loaded. Check your connection and try again.",
+    "beneficiary": "Beneficiary",
+    "beneficiaryLoading": "Checking the registry…",
+    "beneficiaryNotFound": "No beneficiary holds this document.",
+    "beneficiaryUnavailable": "The beneficiary registry could not be checked.",
+    "ubigeo": "Ubigeo",
+    "area": "Area (ha)",
+    "registrationDate": "Registered",
+    "vertices": "Vertices"
+  },
   "plotRegistered": {
     "title": "Plot registered",
     "message": "It now shows on the map, highlighted in green for a few seconds.",

@@ -51,6 +51,20 @@
     "draftClear": "Crear terreno: sin cruces",
     "draftCrossing": "Crear terreno: se cruza con un terreno registrado"
   },
+  "plotDetail": {
+    "title": "Detalle del terreno",
+    "close": "Cerrar",
+    "loading": "Cargando terreno",
+    "loadFailed": "No se pudo cargar el terreno. Revisa tu conexión e inténtalo de nuevo.",
+    "beneficiary": "Beneficiario",
+    "beneficiaryLoading": "Consultando el padrón…",
+    "beneficiaryNotFound": "Ningún beneficiario tiene este documento.",
+    "beneficiaryUnavailable": "No se pudo consultar el padrón de beneficiarios.",
+    "ubigeo": "Ubigeo",
+    "area": "Área (ha)",
+    "registrationDate": "Registrado",
+    "vertices": "Vértices"
+  },
   "plotRegistered": {
     "title": "Terreno registrado",
     "message": "Ya aparece en el mapa, resaltado en verde por unos segundos.",
