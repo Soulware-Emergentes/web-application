@@ -94,6 +94,7 @@ export class Shell {
 
   protected readonly views = [
     { path: '/map', label: 'shell.map', icon: '/icons/map.svg' },
+    { path: '/field-sheets', label: 'shell.fieldSheets', icon: '/icons/field-sheets.svg' },
     { path: '/session', label: 'shell.session', icon: '/icons/session.svg' },
   ];
 }

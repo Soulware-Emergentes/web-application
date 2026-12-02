@@ -31,6 +31,14 @@ export const routes: Routes = [
         loadComponent: () => import('./plots/plot-map').then((m) => m.PlotMap),
       },
       {
+        path: 'field-sheets',
+        loadComponent: () => import('./field-sheets/field-sheets').then((m) => m.FieldSheets),
+      },
+      {
+        path: 'field-sheets/:id',
+        loadComponent: () => import('./field-sheets/field-sheet-review').then((m) => m.FieldSheetReview),
+      },
+      {
         path: 'session',
         loadComponent: () => import('./token-details/token-details').then((m) => m.TokenDetails),
       },
