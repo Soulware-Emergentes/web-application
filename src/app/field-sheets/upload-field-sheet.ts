@@ -201,7 +201,7 @@ export class UploadFieldSheet {
   /** The field agent's pending visits, each with its beneficiary's name when the registry knows it. */
   protected readonly pending = rxResource({
     stream: () =>
-      this.poiTasksApi.followUps({ beneficiaryDocumentNumber: '', code: '', status: 'PENDING' }, 0, PENDING_LIMIT).pipe(
+      this.poiTasksApi.followUps({ beneficiaryDocumentNumber: '', code: '', activityCode: '', status: 'PENDING' }, 0, PENDING_LIMIT).pipe(
         switchMap(({ content }) => {
           const documents = content.map(({ beneficiary }) => ({ type: beneficiary.documentType, number: beneficiary.documentNumber }));
           const names = documents.length ? this.beneficiariesApi.namesOf(documents) : of(new Map<string, string>());

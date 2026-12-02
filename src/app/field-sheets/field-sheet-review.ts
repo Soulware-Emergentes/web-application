@@ -10,14 +10,19 @@ import { firstValueFrom, map } from 'rxjs';
 import { DOCUMENT_NUMBER_FORMATS, LEGAL_DOCUMENT_TYPES, LegalDocumentType } from '../beneficiaries/legal-document';
 import { Roles } from '../identity/roles';
 import { FieldSheetStatusBadge } from './field-sheet-status-badge';
+import { FollowUpTaskCard } from './follow-up-task-card';
 import {
   FieldSheet,
   FieldSheetApproval,
+  FieldSheetReading,
   FieldSheetsApi,
   MEASUREMENT_UNITS,
   MeasurementUnit,
   refusalOf,
 } from './field-sheets-api';
+import { ReadingMark, marksOf, valuesOf } from './reading-mark';
+import { AiSummaryButton } from './ai-summary-button';
+import { ApproveFieldSheetDialog } from './approve-field-sheet-dialog';
 import { RejectFieldSheetDialog } from './reject-field-sheet-dialog';
 
 /** The data an approval confirms, as the form edits it. */
@@ -30,13 +35,38 @@ interface Review {
   securementDate: string;
 }
 
+/** How often a review whose scan is being read asks whether the reading is over. */
+const READING_POLL_MILLIS = 4000;
+
+/** The field sheet's confirmed data, or for one not reviewed yet, what its scan was read to say. */
 function reviewOf(fieldSheet: FieldSheet | undefined): Review {
-  return {
+  const confirmed: Review = {
     documentType: fieldSheet?.beneficiaryDocumentType ?? 'DNI',
     documentNumber: fieldSheet?.beneficiaryDocumentNumber ?? '',
     supplies: (fieldSheet?.usedSupplies ?? []).map(({ name, amount, unit }) => ({ name, amount, unit })),
     evaluationDate: fieldSheet?.evaluationDate?.slice(0, 16) ?? '',
     securementDate: fieldSheet?.securementDate?.slice(0, 16) ?? '',
+  };
+  const isUnreviewed = fieldSheet?.status === 'DELIVERED';
+  return isUnreviewed && fieldSheet.reading ? fillBlanks(confirmed, fieldSheet.reading) : confirmed;
+}
+
+/** The form as the AI summary fills it, replacing whatever was entered. */
+function summaryOf(reading: FieldSheetReading): Review {
+  const read = valuesOf(reading);
+  return { ...read, documentType: read.documentType ?? 'DNI' };
+}
+
+/** Fills the fields still blank with what was read, leaving anything already entered as it is. */
+function fillBlanks(review: Review, reading: FieldSheetReading): Review {
+  const read = valuesOf(reading);
+  const isDocumentBlank = review.documentNumber === '';
+  return {
+    documentType: isDocumentBlank && read.documentNumber !== '' ? (read.documentType ?? review.documentType) : review.documentType,
+    documentNumber: isDocumentBlank ? read.documentNumber : review.documentNumber,
+    supplies: review.supplies.length === 0 ? read.supplies : review.supplies,
+    evaluationDate: review.evaluationDate || read.evaluationDate,
+    securementDate: review.securementDate || read.securementDate,
   };
 }
 
@@ -51,14 +81,14 @@ function emptySupply(): Review['supplies'][number] {
  */
 @Component({
   selector: 'app-field-sheet-review',
-  imports: [DatePipe, FieldSheetStatusBadge, FormField, NgOptimizedImage, RouterLink, TranslocoPipe],
+  imports: [AiSummaryButton, DatePipe, FieldSheetStatusBadge, FollowUpTaskCard, FormField, NgOptimizedImage, ReadingMark, RouterLink, TranslocoPipe],
   host: { class: 'flex min-h-full flex-col gap-lg bg-bg-page p-2xl' },
   template: `
     @if (fieldSheet.error()) {
       <p role="alert" class="rounded-md bg-status-error-subtle px-lg py-md text-body-sm text-status-error-text">
         {{ 'fieldSheetReview.loadFailed' | transloco }}
       </p>
-      <a routerLink="/field-sheets" [class]="secondaryButton + ' self-start'">{{ 'fieldSheetReview.back' | transloco }}</a>
+      <a [routerLink]="backTo" [class]="secondaryButton + ' self-start'">{{ 'fieldSheetReview.back' | transloco }}</a>
     } @else if (fieldSheet.value(); as sheet) {
       <header class="flex flex-wrap items-center gap-md">
         <h1 class="text-h2 text-text-primary">
@@ -93,7 +123,12 @@ function emptySupply(): Review['supplies'][number] {
       <div class="grid min-h-0 flex-1 gap-lg lg:grid-cols-2">
         <section class="flex flex-col gap-lg rounded-lg border border-border-default bg-bg-surface p-xl" aria-labelledby="review-data-title">
           <header class="flex flex-col gap-xs">
-            <h2 id="review-data-title" class="text-h4 text-text-primary">{{ 'fieldSheetReview.data' | transloco }}</h2>
+            <div class="flex flex-wrap items-center justify-between gap-md">
+              <h2 id="review-data-title" class="text-h4 text-text-primary">{{ 'fieldSheetReview.data' | transloco }}</h2>
+              @if (reviewable()) {
+                <app-ai-summary-button [status]="readingStatus()" (pressed)="onAiSummary(sheet.id)" />
+              }
+            </div>
             @if (reviewable()) {
               <p class="text-caption text-text-secondary">{{ 'fieldSheetReview.dataHint' | transloco }}</p>
             }
@@ -106,18 +141,25 @@ function emptySupply(): Review['supplies'][number] {
             <dd class="text-text-primary">{{ sheet.submissionDate | date: 'yyyy-MM-dd HH:mm' }}</dd>
           </dl>
 
+          <app-follow-up-task-card [taskCode]="sheet.taskCode" [submittedBy]="sheet.submittedBy" />
+
           @if (!reviewable()) {
             @if (sheet.evaluationDate) {
               <dl class="grid grid-cols-[auto_1fr] gap-x-lg gap-y-sm border-t border-border-default pt-lg text-body-sm">
                 <dt class="text-text-secondary">{{ 'fieldSheetReview.beneficiaryDocument' | transloco }}</dt>
-                <dd class="text-text-primary">
+                <dd class="flex flex-wrap items-center gap-sm text-text-primary">
                   {{ 'createPlot.documentTypes.' + sheet.beneficiaryDocumentType | transloco }} {{ sheet.beneficiaryDocumentNumber }}
+                  <app-reading-mark [mark]="confirmedMarks().document" />
                 </dd>
                 <dt class="text-text-secondary">{{ 'fieldSheetReview.evaluationDate' | transloco }}</dt>
-                <dd class="text-text-primary">{{ sheet.evaluationDate | date: 'yyyy-MM-dd HH:mm' }}</dd>
+                <dd class="flex flex-wrap items-center gap-sm text-text-primary">
+                  {{ sheet.evaluationDate | date: 'yyyy-MM-dd HH:mm' }}
+                  <app-reading-mark [mark]="confirmedMarks().evaluationDate" />
+                </dd>
                 <dt class="text-text-secondary">{{ 'fieldSheetReview.securementDate' | transloco }}</dt>
-                <dd [class]="sheet.securementDate ? 'text-text-primary' : 'text-text-secondary'">
+                <dd class="flex flex-wrap items-center gap-sm" [class]="sheet.securementDate ? 'text-text-primary' : 'text-text-secondary'">
                   {{ sheet.securementDate ? (sheet.securementDate | date: 'yyyy-MM-dd HH:mm') : '—' }}
+                  <app-reading-mark [mark]="confirmedMarks().securementDate" />
                 </dd>
                 <dt class="text-text-secondary">{{ 'fieldSheetReview.supplies' | transloco }}</dt>
                 <dd class="text-text-primary">
@@ -126,6 +168,7 @@ function emptySupply(): Review['supplies'][number] {
                   } @empty {
                     <span class="text-text-secondary">{{ 'fieldSheetReview.noSuppliesUsed' | transloco }}</span>
                   }
+                  <app-reading-mark [mark]="confirmedMarks().supplies" />
                 </dd>
                 @if (sheet.reviewDate) {
                   <dt class="text-text-secondary">{{ 'fieldSheetReview.reviewDate' | transloco }}</dt>
@@ -142,7 +185,10 @@ function emptySupply(): Review['supplies'][number] {
           } @else {
           <form id="review-form" class="flex flex-col gap-lg" novalidate (submit)="approve($event)">
             <fieldset class="flex flex-col gap-xs" [disabled]="!reviewable()">
-              <legend class="mb-xs text-label-md text-text-primary">{{ 'fieldSheetReview.beneficiaryDocument' | transloco }}</legend>
+              <legend class="mb-xs flex items-center gap-sm text-label-md text-text-primary">
+                {{ 'fieldSheetReview.beneficiaryDocument' | transloco }}
+                <app-reading-mark [mark]="marks().document" />
+              </legend>
               @let documentNumber = reviewForm.documentNumber();
               <div class="flex gap-sm">
                 <select [class]="field + ' shrink-0'" [attr.aria-label]="'createPlot.documentType' | transloco" [formField]="reviewForm.documentType">
@@ -170,7 +216,10 @@ function emptySupply(): Review['supplies'][number] {
               <legend class="sr-only">{{ 'fieldSheetReview.dates' | transloco }}</legend>
               @let evaluationDate = reviewForm.evaluationDate();
               <div class="flex flex-col gap-xs">
-                <label for="review-evaluation-date" class="text-label-md text-text-primary">{{ 'fieldSheetReview.evaluationDate' | transloco }}</label>
+                <div class="flex items-center gap-sm">
+                  <label for="review-evaluation-date" class="text-label-md text-text-primary">{{ 'fieldSheetReview.evaluationDate' | transloco }}</label>
+                  <app-reading-mark [mark]="marks().evaluationDate" />
+                </div>
                 <input
                   id="review-evaluation-date"
                   type="datetime-local"
@@ -186,14 +235,20 @@ function emptySupply(): Review['supplies'][number] {
                 </p>
               </div>
               <div class="flex flex-col gap-xs">
-                <label for="review-securement-date" class="text-label-md text-text-primary">{{ 'fieldSheetReview.securementDate' | transloco }}</label>
+                <div class="flex items-center gap-sm">
+                  <label for="review-securement-date" class="text-label-md text-text-primary">{{ 'fieldSheetReview.securementDate' | transloco }}</label>
+                  <app-reading-mark [mark]="marks().securementDate" />
+                </div>
                 <input id="review-securement-date" type="datetime-local" [class]="field" [formField]="reviewForm.securementDate" />
                 <p class="text-caption text-text-secondary">{{ 'fieldSheetReview.optional' | transloco }}</p>
               </div>
             </fieldset>
 
             <fieldset class="flex flex-col gap-sm" [disabled]="!reviewable()">
-              <legend class="mb-xs text-label-md text-text-primary">{{ 'fieldSheetReview.supplies' | transloco }}</legend>
+              <legend class="mb-xs flex items-center gap-sm text-label-md text-text-primary">
+                {{ 'fieldSheetReview.supplies' | transloco }}
+                <app-reading-mark [mark]="marks().supplies" />
+              </legend>
               @for (supply of reviewForm.supplies; track supply; let index = $index) {
                 <div class="flex items-start gap-sm">
                   <input
@@ -259,11 +314,6 @@ function emptySupply(): Review['supplies'][number] {
         </section>
       </div>
 
-      @if (reviewable()) {
-        <p role="note" [class]="banner + ' border-status-info bg-status-info-subtle text-status-info-text'">
-          {{ 'fieldSheetReview.approvalNote' | transloco }}
-        </p>
-      }
       @if (failure(); as reason) {
         <p role="alert" [class]="banner + ' border-status-error bg-status-error-subtle text-status-error-text'">
           {{ reason === true ? ('fieldSheetReview.reviewFailed' | transloco) : reason }}
@@ -271,7 +321,7 @@ function emptySupply(): Review['supplies'][number] {
       }
 
       <footer class="flex flex-wrap justify-end gap-md">
-        <a routerLink="/field-sheets" [class]="secondaryButton">{{ 'fieldSheetReview.back' | transloco }}</a>
+        <a [routerLink]="backTo" [class]="secondaryButton">{{ 'fieldSheetReview.back' | transloco }}</a>
         @if (reviewable()) {
           <button
             type="button"
@@ -307,10 +357,15 @@ export class FieldSheetReview {
   private readonly dialog = inject(Dialog);
   private readonly sanitizer = inject(DomSanitizer);
 
+  private readonly route = inject(ActivatedRoute);
+
   /** The field sheet's id, from the route. */
-  private readonly id = toSignal(inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')), {
+  private readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), {
     requireSync: true,
   });
+
+  /** The list the review was opened from, to go back to. */
+  protected readonly backTo = this.route.snapshot.queryParamMap.get('from') === 'follow-ups' ? '/follow-ups' : '/field-sheets';
 
   protected readonly field =
     'h-12 rounded-md border border-border-strong bg-bg-surface px-md text-body-md text-text-primary placeholder:text-text-placeholder focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus disabled:bg-bg-disabled disabled:text-text-disabled';
@@ -337,7 +392,26 @@ export class FieldSheetReview {
       this.fieldSheet.value().status === 'DELIVERED',
   );
 
+  /**
+   * The reading as last polled or retried, once it changed after the field sheet loaded; kept apart
+   * from the field sheet so a reading arriving does not reset what the reviewer entered.
+   */
+  private readonly latestReading = signal<Pick<FieldSheet, 'readingStatus' | 'reading'> | null>(null);
+  protected readonly readingStatus = computed(
+    () => this.latestReading()?.readingStatus ?? (this.fieldSheet.hasValue() ? this.fieldSheet.value().readingStatus : 'NOT_REQUESTED'),
+  );
+  /** What the scan was read to say, null until the reading is done. */
+  private readonly reading = computed(() =>
+    this.latestReading() ? this.latestReading()!.reading : this.fieldSheet.hasValue() ? this.fieldSheet.value().reading : null,
+  );
+
   private readonly review = signal<Review>(reviewOf(undefined));
+  /** Which fields of the form still say what was read, and which the reviewer corrected. */
+  protected readonly marks = computed(() => marksOf(this.review(), this.reading()));
+  /** The same, for the data a review already confirmed. */
+  protected readonly confirmedMarks = computed(() =>
+    marksOf(reviewOf(this.fieldSheet.hasValue() ? this.fieldSheet.value() : undefined), this.reading()),
+  );
   protected readonly reviewForm = form(this.review, (path) => {
     required(path.documentNumber, { message: 'createPlot.errors.documentRequired' });
     validate(path.documentNumber, ({ value, valueOf }) => {
@@ -366,6 +440,45 @@ export class FieldSheetReview {
         this.review.set(reviewOf(fieldSheet));
       }
     });
+
+    // While the scan is being read, the field sheet is asked for again until the reading is over.
+    effect((onCleanup) => {
+      const isBeingRead = this.reviewable() && this.readingStatus() === 'STARTED';
+      if (!isBeingRead) {
+        return;
+      }
+      const id = this.id();
+      const timer = setInterval(() => void this.pollReading(id), READING_POLL_MILLIS);
+      onCleanup(() => clearInterval(timer));
+    });
+  }
+
+  /** Fills the form with the AI summary once there is one; otherwise asks sgt to generate it. */
+  protected async onAiSummary(id: string): Promise<void> {
+    const reading = this.reading();
+    if (this.readingStatus() === 'DONE' && reading) {
+      this.review.set(summaryOf(reading));
+      return;
+    }
+    this.failure.set(null);
+    try {
+      const { readingStatus, reading: requested } = await firstValueFrom(this.fieldSheetsApi.requestReading(id));
+      this.latestReading.set({ readingStatus, reading: requested });
+    } catch (error) {
+      this.failure.set(refusalOf(error) ?? true);
+    }
+  }
+
+  private async pollReading(id: string): Promise<void> {
+    try {
+      const { readingStatus, reading } = await firstValueFrom(this.fieldSheetsApi.byId(id));
+      this.latestReading.set({ readingStatus, reading });
+      if (reading) {
+        this.review.update((review) => fillBlanks(review, reading));
+      }
+    } catch {
+      // Asked again on the next tick.
+    }
   }
 
   protected addSupply(): void {
@@ -381,7 +494,17 @@ export class FieldSheetReview {
     const id = this.id();
     this.failure.set(null);
     await submit(this.reviewForm, async () => {
-      await this.settle(this.fieldSheetsApi.approve(id, approvalOf(this.review())));
+      const code = this.fieldSheet.hasValue() ? this.fieldSheet.value().code : '';
+      const confirmed = await firstValueFrom(
+        this.dialog.open<boolean>(ApproveFieldSheetDialog, {
+          data: code,
+          ariaLabelledBy: ApproveFieldSheetDialog.titleId,
+          backdropClass: 'bg-overlay-scrim',
+        }).closed,
+      );
+      if (confirmed) {
+        await this.settle(this.fieldSheetsApi.approve(id, approvalOf(this.review())));
+      }
     });
   }
 

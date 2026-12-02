@@ -29,12 +29,36 @@ export interface FieldSheetSummary {
   submissionDate: string;
 }
 
+/**
+ * Where the automatic reading of a field sheet's scan stands: running its attempts, done, or failed
+ * after every attempt until someone requests it again. Only a field sheet submitted before scans were
+ * read on submission is never requested.
+ */
+export type ReadingStatus = 'NOT_REQUESTED' | 'STARTED' | 'DONE' | 'FAILED';
+
+/**
+ * What sgt read off a field sheet's scan with a vision model once POI accepted it. Whatever could not
+ * be made out is null, or empty for the supplies.
+ */
+export interface FieldSheetReading {
+  beneficiaryDocumentType: LegalDocumentType | null;
+  beneficiaryDocumentNumber: string | null;
+  usedSupplies: Supply[];
+  evaluationDate: string | null;
+  securementDate: string | null;
+}
+
 export interface FieldSheet extends FieldSheetSummary {
   beneficiaryDocumentType: LegalDocumentType | null;
   beneficiaryDocumentNumber: string | null;
   usedSupplies: Supply[];
   evaluationDate: string | null;
   securementDate: string | null;
+  readingStatus: ReadingStatus;
+  /** The tries made so far while the reading is STARTED, null otherwise. */
+  readingAttempts: number | null;
+  /** What the scan was read to say, as a suggestion for the review; present only once the reading is DONE. */
+  reading: FieldSheetReading | null;
   reviewedBy: string | null;
   reviewDate: string | null;
 }
@@ -106,6 +130,10 @@ export class FieldSheetsApi {
 
   reject(id: string): Observable<FieldSheet> {
     return this.http.post<FieldSheet>(`${this.api}/${encodeURIComponent(id)}/rejection`, null);
+  }
+
+  requestReading(id: string): Observable<FieldSheet> {
+    return this.http.post<FieldSheet>(`${this.api}/${encodeURIComponent(id)}/reading`, null);
   }
 }
 

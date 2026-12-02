@@ -162,8 +162,8 @@
     "description": "Description",
     "action": "Action",
     "executionDate": "Executed",
-    "checkReview": "Check review",
-    "checkReviewFor": "Check the review of the field sheet for task {{code}}",
+    "review": "Check review",
+    "reviewFor": "Check the review of the field sheet for task {{code}}",
     "upload": "Upload field sheet",
     "uploadFor": "Upload the field sheet for {{code}}",
     "viewFieldSheet": "View field sheet",
@@ -177,7 +177,8 @@
     "rowsPerPage": "Rows per page",
     "previousPage": "Previous page",
     "nextPage": "Next page",
-    "page": "Page {{number}}"
+    "page": "Page {{number}}",
+    "activity": "Activity code"
   },
   "fieldSheets": {
     "title": "Field sheets",
@@ -260,6 +261,14 @@
     "voided": "POI refused it: the task does not exist or already has a delivery. It will not be reviewed.",
     "data": "Evaluation data",
     "dataHint": "Enter what the field sheet states, checking it against the PDF.",
+    "aiSummary": {
+      "NOT_REQUESTED": "Generate AI summary",
+      "STARTED": "Generating AI summary…",
+      "DONE": "Apply AI summary",
+      "FAILED": "Retry AI summary"
+    },
+    "readMark": "Read from the PDF",
+    "correctedMark": "Corrected",
     "notEvaluatedTitle": "Not evaluated yet",
     "notEvaluated": "General management fills in the evaluation when they review the field sheet against its PDF.",
     "noSuppliesUsed": "None",
@@ -290,7 +299,6 @@
     "scanTitle": "Scan of field sheet {{code}}",
     "scanLoading": "Loading the PDF…",
     "scanFailed": "The PDF could not be loaded.",
-    "approvalNote": "Approving completes the field sheet's POI task with these data. Rejecting it cannot be undone.",
     "reviewFailed": "The review could not be saved. Check your connection and try again.",
     "back": "Back",
     "reject": "Reject field sheet",
@@ -301,10 +309,41 @@
       "supplyAmountRequired": "Enter the amount."
     }
   },
+  "followUpTask": {
+    "title": "Follow-up visit in POI",
+    "loading": "Loading the follow-up visit…",
+    "loadFailed": "The follow-up visit could not be loaded from POI.",
+    "beneficiary": "Visit for",
+    "notInRegistry": "Not in the beneficiary registry",
+    "nameLookupFailed": "The beneficiary registry could not be asked who holds this document.",
+    "description": "Description",
+    "responsible": "Assigned to",
+    "responsibleIsSubmitter": "The field agent who submitted this field sheet",
+    "responsibleIsOther": "Someone other than the field agent who submitted this field sheet",
+    "status": "Status",
+    "executionDate": "Executed"
+  },
+  "approveFieldSheet": {
+    "title": "Approve field sheet {{code}}?",
+    "message": "Approving completes the field sheet's POI task with these data.",
+    "cancel": "Cancel",
+    "approve": "Approve field sheet"
+  },
   "rejectFieldSheet": {
     "title": "Reject field sheet {{code}}?",
     "message": "A rejected field sheet is never reopened. The field agent submits the corrected evaluation as a new field sheet.",
     "cancel": "Cancel",
     "reject": "Reject field sheet"
+  },
+  "allFollowUps": {
+    "title": "Follow-up visits",
+    "lead": "Every follow-up visit planned in POI and where its delivery stands. Review the field sheet delivered for each.",
+    "loading": "Loading the follow-up visits",
+    "loadFailed": "The follow-up visits could not be loaded. Check your connection and try again.",
+    "emptyTitle": "No follow-up visits found",
+    "emptyMessage": "No follow-up visit in POI matches these filters.",
+    "pagination": "Follow-up visits pages",
+    "review": "Review field sheet",
+    "reviewFor": "Review the field sheet delivered for task {{code}}"
   }
 }

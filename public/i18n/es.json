@@ -162,8 +162,8 @@
     "description": "Descripción",
     "action": "Acción",
     "executionDate": "Ejecutada",
-    "checkReview": "Ver revisión",
-    "checkReviewFor": "Ver la revisión de la ficha de la tarea {{code}}",
+    "review": "Ver revisión",
+    "reviewFor": "Ver la revisión de la ficha de la tarea {{code}}",
     "upload": "Subir ficha",
     "uploadFor": "Subir la ficha de {{code}}",
     "viewFieldSheet": "Ver ficha",
@@ -177,7 +177,8 @@
     "rowsPerPage": "Filas por página",
     "previousPage": "Página anterior",
     "nextPage": "Página siguiente",
-    "page": "Página {{number}}"
+    "page": "Página {{number}}",
+    "activity": "Código de actividad"
   },
   "fieldSheets": {
     "title": "Fichas",
@@ -260,6 +261,14 @@
     "voided": "POI la rechazó: la tarea no existe o ya tiene una entrega. No será revisada.",
     "data": "Datos de la evaluación",
     "dataHint": "Ingresa lo que indica la ficha, contrastándolo con el PDF.",
+    "aiSummary": {
+      "NOT_REQUESTED": "Generar resumen con IA",
+      "STARTED": "Generando resumen con IA…",
+      "DONE": "Aplicar resumen con IA",
+      "FAILED": "Reintentar resumen con IA"
+    },
+    "readMark": "Leído del PDF",
+    "correctedMark": "Corregido",
     "notEvaluatedTitle": "Aún sin evaluar",
     "notEvaluated": "Gerencia general completa la evaluación cuando revisa la ficha contra su PDF.",
     "noSuppliesUsed": "Ninguno",
@@ -290,7 +299,6 @@
     "scanTitle": "Escaneo de la ficha {{code}}",
     "scanLoading": "Cargando el PDF…",
     "scanFailed": "No se pudo cargar el PDF.",
-    "approvalNote": "Al aprobarla se completa su tarea de POI con estos datos. Rechazarla no se puede deshacer.",
     "reviewFailed": "No se pudo guardar la revisión. Revisa tu conexión e inténtalo de nuevo.",
     "back": "Volver",
     "reject": "Rechazar ficha",
@@ -301,10 +309,41 @@
       "supplyAmountRequired": "Ingresa la cantidad."
     }
   },
+  "followUpTask": {
+    "title": "Visita de seguimiento en POI",
+    "loading": "Cargando la visita de seguimiento…",
+    "loadFailed": "No se pudo cargar la visita de seguimiento desde POI.",
+    "beneficiary": "Visita para",
+    "notInRegistry": "No está en el padrón de beneficiarios",
+    "nameLookupFailed": "No se pudo consultar al padrón de beneficiarios quién tiene este documento.",
+    "description": "Descripción",
+    "responsible": "Asignada a",
+    "responsibleIsSubmitter": "El agente de campo que subió esta ficha",
+    "responsibleIsOther": "Alguien distinto del agente de campo que subió esta ficha",
+    "status": "Estado",
+    "executionDate": "Ejecutada"
+  },
+  "approveFieldSheet": {
+    "title": "¿Aprobar la ficha {{code}}?",
+    "message": "Al aprobarla se completa su tarea de POI con estos datos.",
+    "cancel": "Cancelar",
+    "approve": "Aprobar ficha"
+  },
   "rejectFieldSheet": {
     "title": "¿Rechazar la ficha {{code}}?",
     "message": "Una ficha rechazada no se reabre. El agente sube la evaluación corregida como una ficha nueva.",
     "cancel": "Cancelar",
     "reject": "Rechazar ficha"
+  },
+  "allFollowUps": {
+    "title": "Visitas de seguimiento",
+    "lead": "Todas las visitas de seguimiento planificadas en POI y cómo va su entrega. Revisa la ficha entregada para cada una.",
+    "loading": "Cargando las visitas de seguimiento",
+    "loadFailed": "No se pudieron cargar las visitas de seguimiento. Revisa tu conexión e inténtalo de nuevo.",
+    "emptyTitle": "No se encontraron visitas de seguimiento",
+    "emptyMessage": "Ninguna visita de seguimiento de POI coincide con estos filtros.",
+    "pagination": "Páginas de visitas de seguimiento",
+    "review": "Revisar ficha",
+    "reviewFor": "Revisar la ficha entregada para la tarea {{code}}"
   }
 }
