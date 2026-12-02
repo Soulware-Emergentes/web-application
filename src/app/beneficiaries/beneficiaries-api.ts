@@ -28,8 +28,29 @@ export class BeneficiariesApi {
     return this.http.post<LookupResponse>(`${environment.beneficiarios.api}/beneficiaries/lookup`, request).pipe(
       map(({ found }) => {
         const holder = found[0];
-        return holder ? `${holder.names} ${holder.paternalSurname} ${holder.maternalSurname}` : null;
+        return holder ? fullNameOf(holder) : null;
       }),
     );
   }
+
+  /**
+   * @returns the full name of whoever holds each document, keyed by {@link documentKey}; a document
+   *          nobody in the registry holds is left out
+   */
+  namesOf(documents: LegalDocument[]): Observable<Map<string, string>> {
+    const request = { legalDocuments: documents };
+
+    return this.http.post<LookupResponse>(`${environment.beneficiarios.api}/beneficiaries/lookup`, request).pipe(
+      map(({ found }) => new Map(found.map((holder) => [documentKey(holder.legalDocument), fullNameOf(holder)]))),
+    );
+  }
+}
+
+/** @returns one key per document, the same whichever way its number's letters are cased */
+export function documentKey(document: LegalDocument): string {
+  return `${document.type}:${document.number.toUpperCase()}`;
+}
+
+function fullNameOf(holder: Beneficiary): string {
+  return `${holder.names} ${holder.paternalSurname} ${holder.maternalSurname}`;
 }
