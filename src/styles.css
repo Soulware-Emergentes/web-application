@@ -232,6 +232,20 @@
 }
 
 /*
+ * Every dropdown draws its own chevron, inset from the edge like the text is, instead of the
+ * browser's arrow pressed against the border. Unlayered, so it wins over a padding utility on the
+ * select and the text never runs under the chevron.
+ */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6L8 10L12 6' stroke='%23525d6c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1rem;
+}
+
+/*
  * The splash: index.html paints it before the app boots, and the Splash component keeps it up until
  * a route renders, so the page loads of a sign-in round trip all look the same. Plain classes rather
  * than utilities, since index.html is not a template.
