@@ -260,6 +260,14 @@
     "voided": "POI refused it: the task does not exist or already has a delivery. It will not be reviewed.",
     "data": "Evaluation data",
     "dataHint": "Enter what the field sheet states, checking it against the PDF.",
+    "aiSummary": {
+      "NOT_REQUESTED": "Generate AI summary",
+      "STARTED": "Generating AI summary…",
+      "DONE": "Apply AI summary",
+      "FAILED": "Retry AI summary"
+    },
+    "readMark": "Read from the PDF",
+    "correctedMark": "Corrected",
     "notEvaluatedTitle": "Not evaluated yet",
     "notEvaluated": "General management fills in the evaluation when they review the field sheet against its PDF.",
     "noSuppliesUsed": "None",

@@ -260,6 +260,14 @@
     "voided": "POI la rechazó: la tarea no existe o ya tiene una entrega. No será revisada.",
     "data": "Datos de la evaluación",
     "dataHint": "Ingresa lo que indica la ficha, contrastándolo con el PDF.",
+    "aiSummary": {
+      "NOT_REQUESTED": "Generar resumen con IA",
+      "STARTED": "Generando resumen con IA…",
+      "DONE": "Aplicar resumen con IA",
+      "FAILED": "Reintentar resumen con IA"
+    },
+    "readMark": "Leído del PDF",
+    "correctedMark": "Corregido",
     "notEvaluatedTitle": "Aún sin evaluar",
     "notEvaluated": "Gerencia general completa la evaluación cuando revisa la ficha contra su PDF.",
     "noSuppliesUsed": "Ninguno",
