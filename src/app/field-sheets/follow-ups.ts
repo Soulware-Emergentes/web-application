@@ -184,6 +184,7 @@ function initialFilters(isAssistant: boolean): FollowUpFilters {
                       <a
                         class="inline-flex h-9 items-center justify-center rounded-md border border-brand-primary bg-bg-surface px-md text-label-md whitespace-nowrap text-brand-primary hover:bg-brand-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
                         [routerLink]="['/field-sheets', followUp.submissionId]"
+                        [queryParams]="{ from: 'follow-ups' }"
                         [attr.aria-label]="copy() + '.reviewFor' | transloco: { code: followUp.code }"
                       >
                         {{ copy() + '.review' | transloco }}

@@ -88,7 +88,7 @@ function emptySupply(): Review['supplies'][number] {
       <p role="alert" class="rounded-md bg-status-error-subtle px-lg py-md text-body-sm text-status-error-text">
         {{ 'fieldSheetReview.loadFailed' | transloco }}
       </p>
-      <a routerLink="/field-sheets" [class]="secondaryButton + ' self-start'">{{ 'fieldSheetReview.back' | transloco }}</a>
+      <a [routerLink]="backTo" [class]="secondaryButton + ' self-start'">{{ 'fieldSheetReview.back' | transloco }}</a>
     } @else if (fieldSheet.value(); as sheet) {
       <header class="flex flex-wrap items-center gap-md">
         <h1 class="text-h2 text-text-primary">
@@ -321,7 +321,7 @@ function emptySupply(): Review['supplies'][number] {
       }
 
       <footer class="flex flex-wrap justify-end gap-md">
-        <a routerLink="/field-sheets" [class]="secondaryButton">{{ 'fieldSheetReview.back' | transloco }}</a>
+        <a [routerLink]="backTo" [class]="secondaryButton">{{ 'fieldSheetReview.back' | transloco }}</a>
         @if (reviewable()) {
           <button
             type="button"
@@ -357,10 +357,15 @@ export class FieldSheetReview {
   private readonly dialog = inject(Dialog);
   private readonly sanitizer = inject(DomSanitizer);
 
+  private readonly route = inject(ActivatedRoute);
+
   /** The field sheet's id, from the route. */
-  private readonly id = toSignal(inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')), {
+  private readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), {
     requireSync: true,
   });
+
+  /** The list the review was opened from, to go back to. */
+  protected readonly backTo = this.route.snapshot.queryParamMap.get('from') === 'follow-ups' ? '/follow-ups' : '/field-sheets';
 
   protected readonly field =
     'h-12 rounded-md border border-border-strong bg-bg-surface px-md text-body-md text-text-primary placeholder:text-text-placeholder focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus disabled:bg-bg-disabled disabled:text-text-disabled';
