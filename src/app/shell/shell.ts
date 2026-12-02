@@ -1,8 +1,9 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { NgOptimizedImage } from '@angular/common';
-import { Component, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Roles } from '../identity/roles';
 import { Session } from '../identity/session';
 import { SessionEndedDialog } from '../identity/session-ended-dialog';
 import { SessionEndingNotice } from '../identity/session-ending-notice';
@@ -30,7 +31,7 @@ import { Sidebar } from './sidebar';
         </div>
 
         <div class="flex flex-col gap-sm">
-          @for (view of views; track view.path) {
+          @for (view of views(); track view.path) {
             <a
               class="group relative flex items-center gap-md rounded-md px-md py-md text-label-md text-text-on-inverse hover:bg-navy-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
               [routerLink]="view.path"
@@ -92,8 +93,15 @@ export class Shell {
     });
   }
 
-  protected readonly views = [
+  private readonly roles = inject(Roles);
+
+  /** The views the person can move between; a field agent also has the follow-up visits they hand field sheets in for. */
+  protected readonly views = computed(() => [
     { path: '/map', label: 'shell.map', icon: '/icons/map.svg' },
+    ...(this.roles.active() === 'field-agent'
+      ? [{ path: '/follow-ups', label: 'shell.followUps', icon: '/icons/follow-ups.svg' }]
+      : []),
+    { path: '/field-sheets', label: 'shell.fieldSheets', icon: '/icons/field-sheets.svg' },
     { path: '/session', label: 'shell.session', icon: '/icons/session.svg' },
-  ];
+  ]);
 }

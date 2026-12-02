@@ -1,0 +1,128 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { LegalDocumentType } from '../beneficiaries/legal-document';
+
+/**
+ * Where a field sheet stands: submitted until poi accepts it for its task, delivered once it has
+ * and ready for review, then approved or rejected. One poi refuses is voided and never reviewed.
+ */
+export type FieldSheetStatus = 'SUBMITTED' | 'DELIVERED' | 'APPROVED' | 'REJECTED' | 'VOIDED';
+export const FIELD_SHEET_STATUSES: readonly FieldSheetStatus[] = ['SUBMITTED', 'DELIVERED', 'APPROVED', 'REJECTED', 'VOIDED'];
+
+export type MeasurementUnit = 'KILOGRAM' | 'LITER' | 'UNIT';
+export const MEASUREMENT_UNITS: readonly MeasurementUnit[] = ['KILOGRAM', 'LITER', 'UNIT'];
+
+export interface Supply {
+  name: string;
+  amount: number;
+  unit: MeasurementUnit;
+}
+
+export interface FieldSheetSummary {
+  id: string;
+  code: string;
+  taskCode: string;
+  status: FieldSheetStatus;
+  submittedBy: string;
+  submissionDate: string;
+}
+
+export interface FieldSheet extends FieldSheetSummary {
+  beneficiaryDocumentType: LegalDocumentType | null;
+  beneficiaryDocumentNumber: string | null;
+  usedSupplies: Supply[];
+  evaluationDate: string | null;
+  securementDate: string | null;
+  reviewedBy: string | null;
+  reviewDate: string | null;
+}
+
+export interface FieldSheetsPage {
+  content: FieldSheetSummary[];
+  totalPages: number;
+  totalElements: number;
+  actualPage: number;
+  pageSize: number;
+}
+
+/** What a page of field sheets is filtered by; an empty filter matches every field sheet. */
+export interface FieldSheetFilters {
+  code: string;
+  taskCode: string;
+  status: FieldSheetStatus | '';
+  /** Days as yyyy-MM-dd. */
+  submittedFrom: string;
+  submittedTo: string;
+}
+
+export interface FieldSheetApproval {
+  beneficiaryDocumentType: LegalDocumentType;
+  beneficiaryDocumentNumber: string;
+  usedSupplies: Supply[];
+  /** Local date and time, as yyyy-MM-ddTHH:mm. */
+  evaluationDate: string;
+  securementDate: string | null;
+}
+
+/** A signed link to the object store, good until it expires. */
+export interface ScanLink {
+  key: string;
+  url: string;
+  expiresAt: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class FieldSheetsApi {
+  private readonly http = inject(HttpClient);
+  private readonly api = `${environment.sgt.api}/field-sheets`;
+
+  page(filters: FieldSheetFilters, page: number, size: number): Observable<FieldSheetsPage> {
+    return this.http.get<FieldSheetsPage>(this.api, {
+      params: { ...filters, page, size },
+    });
+  }
+
+  byId(id: string): Observable<FieldSheet> {
+    return this.http.get<FieldSheet>(`${this.api}/${encodeURIComponent(id)}`);
+  }
+
+  scan(id: string): Observable<ScanLink> {
+    return this.http.get<ScanLink>(`${this.api}/${encodeURIComponent(id)}/scan`);
+  }
+
+  uploadSlot(): Observable<ScanLink> {
+    return this.http.post<ScanLink>(`${this.api}/scan-uploads`, null);
+  }
+
+  submit(taskCode: string, scanKey: string): Observable<FieldSheet> {
+    return this.http.post<FieldSheet>(this.api, { taskCode, scanKey });
+  }
+
+  approve(id: string, approval: FieldSheetApproval): Observable<FieldSheet> {
+    return this.http.post<FieldSheet>(`${this.api}/${encodeURIComponent(id)}/approval`, approval);
+  }
+
+  reject(id: string): Observable<FieldSheet> {
+    return this.http.post<FieldSheet>(`${this.api}/${encodeURIComponent(id)}/rejection`, null);
+  }
+}
+
+/**
+ * Puts a scan where an upload link points. Straight to the object store, not through the BFF, and
+ * with nothing but the type the link was signed for.
+ */
+export async function uploadScan(link: ScanLink, file: File): Promise<void> {
+  const response = await fetch(link.url, { method: 'PUT', headers: { 'Content-Type': 'application/pdf' }, body: file });
+  if (!response.ok) {
+    throw new Error(`The object store refused the scan: ${response.status}`);
+  }
+}
+
+/** sgt's own message for a refusal it explains, or null for a failure it does not, such as no connection. */
+export function refusalOf(error: unknown): string | null {
+  const body = error instanceof HttpErrorResponse ? error.error : null;
+  const message = typeof body === 'object' && body !== null ? (body as { message?: unknown }).message : null;
+  return typeof message === 'string' ? message : null;
+}
