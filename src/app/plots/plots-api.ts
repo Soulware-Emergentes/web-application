@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import type { FeatureCollection, Polygon } from 'geojson';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { LegalDocumentType } from '../beneficiaries/legal-document';
+import { LegalDocument, LegalDocumentType } from '../beneficiaries/legal-document';
 import { Cell, boundingBoxOf } from './plot-cells';
 
 /** The plots a map view shows, as sgt answers them: GeoJSON on WGS84. */
@@ -50,6 +50,17 @@ export class PlotsApi {
     return this.http.get<PlotsInView>(`${environment.sgt.api}/plots/within`, {
       params: { bbox },
       cache: 'no-store',
+    });
+  }
+
+  byId(id: string): Observable<RegisteredPlot> {
+    return this.http.get<RegisteredPlot>(`${environment.sgt.api}/plots/${encodeURIComponent(id)}`);
+  }
+
+  /** The plot the holder of a document owns; sgt answers 404 when they own none. */
+  ofOwner(document: LegalDocument): Observable<RegisteredPlot> {
+    return this.http.get<RegisteredPlot>(`${environment.sgt.api}/plots/owner`, {
+      params: { documentType: document.type, documentNumber: document.number },
     });
   }
 

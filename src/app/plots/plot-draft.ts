@@ -65,6 +65,13 @@ export function perimeterOf(plot: NewPlot): Polygon {
   return { type: 'Polygon', coordinates: [[...ring, ring[0]]] };
 }
 
+/** A registered plot's perimeter on WGS 84, from the vertices sgt keeps on its UTM zone's grid. */
+export function perimeterOfRegistered(plot: RegisteredPlot): Polygon {
+  const zone = Number.parseInt(plot.utmZone.replace('ZONE_', ''), 10);
+  const ring = plot.boundary.map(({ easting, northing }) => southernUtmToLngLat(easting, northing, zone));
+  return { type: 'Polygon', coordinates: [[...ring, ring[0]]] };
+}
+
 /** The perimeter's bounding box as sgt takes it: west,south,east,north. */
 export function boundingBoxOf(perimeter: Polygon): string {
   const ring = perimeter.coordinates[0];

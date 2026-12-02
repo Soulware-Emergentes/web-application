@@ -28,7 +28,10 @@ const LAYERS = {
   crossedOutline: 'plot-crossed-outline',
   registeredFill: 'plot-registered-fill',
   registeredOutline: 'plot-registered-outline',
+  selectedFill: 'plot-selected-fill',
+  selectedOutline: 'plot-selected-outline',
 } as const;
+const SELECTED_LINE_WIDTH = 3;
 
 export interface PlotColours {
   plot: string;
@@ -37,6 +40,9 @@ export interface PlotColours {
   crossed: string;
   /** A plot just registered. */
   registered: string;
+  /** The plot whose details show. */
+  selected: string;
+  selectedFill: string;
 }
 
 /** The plots to set apart from the rest, by id. */
@@ -51,8 +57,51 @@ const NO_PLOTS: FeatureCollection<Polygon> = { type: 'FeatureCollection', featur
 export function addPlotLayers(map: MapLibreMap, colours: PlotColours): void {
   addOutlines(map, colours);
   addMarkedOutlines(map, colours);
+  addSelectedOutline(map, colours);
   addClusteredCentres(map, colours);
   zoomIntoClustersOnClick(map);
+}
+
+/** Calls back with a plot's id when its outline, or its point from further out, is clicked. */
+export function onPlotClick(map: MapLibreMap, select: (id: string) => void): void {
+  for (const layer of [LAYERS.fill, LAYERS.points]) {
+    map.on('click', layer, (event: MapLayerMouseEvent) => {
+      const id = event.features?.[0]?.properties['id'];
+      if (typeof id === 'string') {
+        select(id);
+      }
+    });
+    map.on('mouseenter', layer, () => (map.getCanvas().style.cursor = 'pointer'));
+    map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
+  }
+}
+
+/** Sets the plot given apart as the one whose details show, or none. */
+export function selectPlot(map: MapLibreMap, id: string | null): void {
+  const ids = id ? [id] : [];
+  map.moveLayer(LAYERS.selectedFill);
+  map.moveLayer(LAYERS.selectedOutline);
+  map.setFilter(LAYERS.selectedFill, withIdIn(ids));
+  map.setFilter(LAYERS.selectedOutline, withIdIn(ids));
+}
+
+function addSelectedOutline(map: MapLibreMap, colours: PlotColours): void {
+  map.addLayer({
+    id: LAYERS.selectedFill,
+    type: 'fill',
+    source: SOURCES.outlines,
+    minzoom: OUTLINES_FROM_ZOOM,
+    filter: withIdIn([]),
+    paint: { 'fill-color': colours.selectedFill },
+  });
+  map.addLayer({
+    id: LAYERS.selectedOutline,
+    type: 'line',
+    source: SOURCES.outlines,
+    minzoom: OUTLINES_FROM_ZOOM,
+    filter: withIdIn([]),
+    paint: { 'line-color': colours.selected, 'line-width': SELECTED_LINE_WIDTH },
+  });
 }
 
 export function showPlots(map: MapLibreMap, plots: FeatureCollection<Polygon>): void {
