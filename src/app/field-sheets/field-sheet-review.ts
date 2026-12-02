@@ -24,6 +24,7 @@ import { ReadingMark, marksOf, valuesOf } from './reading-mark';
 import { AiSummaryButton } from './ai-summary-button';
 import { ApproveFieldSheetDialog } from './approve-field-sheet-dialog';
 import { RejectFieldSheetDialog } from './reject-field-sheet-dialog';
+import { ScanIntegrity } from './scan-integrity';
 
 /** The data an approval confirms, as the form edits it. */
 interface Review {
@@ -81,7 +82,7 @@ function emptySupply(): Review['supplies'][number] {
  */
 @Component({
   selector: 'app-field-sheet-review',
-  imports: [AiSummaryButton, DatePipe, FieldSheetStatusBadge, FollowUpTaskCard, FormField, NgOptimizedImage, ReadingMark, RouterLink, TranslocoPipe],
+  imports: [AiSummaryButton, DatePipe, FieldSheetStatusBadge, FollowUpTaskCard, FormField, NgOptimizedImage, ReadingMark, RouterLink, ScanIntegrity, TranslocoPipe],
   host: { class: 'flex min-h-full flex-col gap-lg bg-bg-page p-2xl' },
   template: `
     @if (fieldSheet.error()) {
@@ -303,7 +304,10 @@ function emptySupply(): Review['supplies'][number] {
         </section>
 
         <section class="flex min-h-[32rem] flex-col gap-md rounded-lg border border-border-default bg-bg-surface p-xl" aria-labelledby="review-scan-title">
-          <h2 id="review-scan-title" class="text-h4 text-text-primary">{{ 'fieldSheetReview.scan' | transloco }}</h2>
+          <header class="flex flex-wrap items-start justify-between gap-md">
+            <h2 id="review-scan-title" class="text-h4 text-text-primary">{{ 'fieldSheetReview.scan' | transloco }}</h2>
+            <app-scan-integrity [fieldSheetId]="sheet.id" />
+          </header>
           @if (scan.error()) {
             <p role="alert" class="text-body-sm text-status-error-text">{{ 'fieldSheetReview.scanFailed' | transloco }}</p>
           } @else if (scan.value(); as url) {

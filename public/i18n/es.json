@@ -309,6 +309,20 @@
       "supplyAmountRequired": "Ingresa la cantidad."
     }
   },
+  "scanIntegrity": {
+    "checking": "Verificando la integridad del PDF…",
+    "failed": "No se pudo verificar la integridad del PDF.",
+    "states": {
+      "verified": "Íntegro, verificado en la blockchain",
+      "anchoring": "Íntegro, registrándose en la blockchain",
+      "unanchored": "Íntegro, aún no registrado en la blockchain",
+      "altered": "Alterado desde que se envió",
+      "contradicted": "No coincide con el registro de la blockchain",
+      "unrecorded": "Enviado antes de que se verificara la integridad"
+    },
+    "mined": "Bloque {{block}}, {{date}} ·",
+    "transaction": "Ver transacción"
+  },
   "followUpTask": {
     "title": "Visita de seguimiento en POI",
     "loading": "Cargando la visita de seguimiento…",

@@ -309,6 +309,20 @@
       "supplyAmountRequired": "Enter the amount."
     }
   },
+  "scanIntegrity": {
+    "checking": "Checking the PDF's integrity…",
+    "failed": "The PDF's integrity could not be checked.",
+    "states": {
+      "verified": "Intact, verified on the blockchain",
+      "anchoring": "Intact, being recorded on the blockchain",
+      "unanchored": "Intact, not yet recorded on the blockchain",
+      "altered": "Altered since it was submitted",
+      "contradicted": "Does not match the blockchain record",
+      "unrecorded": "Submitted before integrity was tracked"
+    },
+    "mined": "Block {{block}}, {{date}} ·",
+    "transaction": "View transaction"
+  },
   "followUpTask": {
     "title": "Follow-up visit in POI",
     "loading": "Loading the follow-up visit…",
