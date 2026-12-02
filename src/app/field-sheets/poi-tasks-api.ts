@@ -33,6 +33,7 @@ export interface BeneficiaryFollowUpsPage {
 export interface FollowUpFilters {
   beneficiaryDocumentNumber: string;
   code: string;
+  activityCode: string;
   status: TaskStatus | '';
 }
 

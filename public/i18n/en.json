@@ -162,8 +162,8 @@
     "description": "Description",
     "action": "Action",
     "executionDate": "Executed",
-    "checkReview": "Check review",
-    "checkReviewFor": "Check the review of the field sheet for task {{code}}",
+    "review": "Check review",
+    "reviewFor": "Check the review of the field sheet for task {{code}}",
     "upload": "Upload field sheet",
     "uploadFor": "Upload the field sheet for {{code}}",
     "viewFieldSheet": "View field sheet",
@@ -177,7 +177,8 @@
     "rowsPerPage": "Rows per page",
     "previousPage": "Previous page",
     "nextPage": "Next page",
-    "page": "Page {{number}}"
+    "page": "Page {{number}}",
+    "activity": "Activity code"
   },
   "fieldSheets": {
     "title": "Field sheets",
@@ -333,5 +334,16 @@
     "message": "A rejected field sheet is never reopened. The field agent submits the corrected evaluation as a new field sheet.",
     "cancel": "Cancel",
     "reject": "Reject field sheet"
+  },
+  "allFollowUps": {
+    "title": "Follow-up visits",
+    "lead": "Every follow-up visit planned in POI and where its delivery stands. Review the field sheet delivered for each.",
+    "loading": "Loading the follow-up visits",
+    "loadFailed": "The follow-up visits could not be loaded. Check your connection and try again.",
+    "emptyTitle": "No follow-up visits found",
+    "emptyMessage": "No follow-up visit in POI matches these filters.",
+    "pagination": "Follow-up visits pages",
+    "review": "Review field sheet",
+    "reviewFor": "Review the field sheet delivered for task {{code}}"
   }
 }

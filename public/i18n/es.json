@@ -162,8 +162,8 @@
     "description": "Descripción",
     "action": "Acción",
     "executionDate": "Ejecutada",
-    "checkReview": "Ver revisión",
-    "checkReviewFor": "Ver la revisión de la ficha de la tarea {{code}}",
+    "review": "Ver revisión",
+    "reviewFor": "Ver la revisión de la ficha de la tarea {{code}}",
     "upload": "Subir ficha",
     "uploadFor": "Subir la ficha de {{code}}",
     "viewFieldSheet": "Ver ficha",
@@ -177,7 +177,8 @@
     "rowsPerPage": "Filas por página",
     "previousPage": "Página anterior",
     "nextPage": "Página siguiente",
-    "page": "Página {{number}}"
+    "page": "Página {{number}}",
+    "activity": "Código de actividad"
   },
   "fieldSheets": {
     "title": "Fichas",
@@ -333,5 +334,16 @@
     "message": "Una ficha rechazada no se reabre. El agente sube la evaluación corregida como una ficha nueva.",
     "cancel": "Cancelar",
     "reject": "Rechazar ficha"
+  },
+  "allFollowUps": {
+    "title": "Visitas de seguimiento",
+    "lead": "Todas las visitas de seguimiento planificadas en POI y cómo va su entrega. Revisa la ficha entregada para cada una.",
+    "loading": "Cargando las visitas de seguimiento",
+    "loadFailed": "No se pudieron cargar las visitas de seguimiento. Revisa tu conexión e inténtalo de nuevo.",
+    "emptyTitle": "No se encontraron visitas de seguimiento",
+    "emptyMessage": "Ninguna visita de seguimiento de POI coincide con estos filtros.",
+    "pagination": "Páginas de visitas de seguimiento",
+    "review": "Revisar ficha",
+    "reviewFor": "Revisar la ficha entregada para la tarea {{code}}"
   }
 }
