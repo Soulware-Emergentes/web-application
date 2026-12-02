@@ -3,14 +3,9 @@ import { Dialog } from '@angular/cdk/dialog';
 import { NgOptimizedImage } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
-import {
-  Map as MapLibreMap,
-  NavigationControl,
-  StyleSpecification,
-  setWorkerUrl,
-} from 'maplibre-gl';
+import { Map as MapLibreMap, NavigationControl } from 'maplibre-gl';
 import { EMPTY, Subject, catchError, debounceTime, mergeMap, tap } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { basemap, token } from './basemap';
 import { LoadedCells } from './loaded-cells';
 import { Cell, cellsAround } from './plot-cells';
 import { CreatePlotOutcome, DraftedPlot, perimeterOf, perimeterOfRegistered, samePerimeter } from './plot-draft';
@@ -21,12 +16,6 @@ import { PlotsApi, RegisteredPlot } from './plots-api';
 import { PlotSearch } from './plot-search';
 import { CreatePlotDialog } from './create-plot-dialog';
 import { PlotRegisteredDialog } from './plot-registered-dialog';
-
-/**
- * MapLibre parses GeoJSON in a web worker loaded from its own file, which the build copies next to
- * the app (see angular.json) rather than bundling.
- */
-setWorkerUrl(new URL('maplibre/maplibre-gl-worker.mjs', document.baseURI).href);
 
 const PERU: [number, number] = [-75.0, -9.2];
 const COUNTRY_ZOOM = 5;
@@ -375,30 +364,6 @@ export class PlotMap {
       }),
     );
   }
-}
-
-function basemap(): StyleSpecification {
-  const { basemapTiles, basemapAttribution, glyphs } = environment.map;
-
-  return {
-    version: 8,
-    glyphs,
-    sources: {
-      basemap: {
-        type: 'raster',
-        tiles: [basemapTiles],
-        tileSize: 256,
-        maxzoom: 19,
-        attribution: basemapAttribution,
-      },
-    },
-    layers: [{ id: 'basemap', type: 'raster', source: 'basemap' }],
-  };
-}
-
-/** A design token's value, so the map takes the colours the rest of the app uses. */
-function token(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
 /** The plot this tab was drafting before it left the page, as to sign in again. */
