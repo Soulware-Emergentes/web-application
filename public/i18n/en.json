@@ -290,7 +290,6 @@
     "scanTitle": "Scan of field sheet {{code}}",
     "scanLoading": "Loading the PDF…",
     "scanFailed": "The PDF could not be loaded.",
-    "approvalNote": "Approving completes the field sheet's POI task with these data. Rejecting it cannot be undone.",
     "reviewFailed": "The review could not be saved. Check your connection and try again.",
     "back": "Back",
     "reject": "Reject field sheet",
@@ -300,6 +299,12 @@
       "supplyNameRequired": "Enter the supply.",
       "supplyAmountRequired": "Enter the amount."
     }
+  },
+  "approveFieldSheet": {
+    "title": "Approve field sheet {{code}}?",
+    "message": "Approving completes the field sheet's POI task with these data.",
+    "cancel": "Cancel",
+    "approve": "Approve field sheet"
   },
   "rejectFieldSheet": {
     "title": "Reject field sheet {{code}}?",

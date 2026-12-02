@@ -290,7 +290,6 @@
     "scanTitle": "Escaneo de la ficha {{code}}",
     "scanLoading": "Cargando el PDF…",
     "scanFailed": "No se pudo cargar el PDF.",
-    "approvalNote": "Al aprobarla se completa su tarea de POI con estos datos. Rechazarla no se puede deshacer.",
     "reviewFailed": "No se pudo guardar la revisión. Revisa tu conexión e inténtalo de nuevo.",
     "back": "Volver",
     "reject": "Rechazar ficha",
@@ -300,6 +299,12 @@
       "supplyNameRequired": "Ingresa el insumo.",
       "supplyAmountRequired": "Ingresa la cantidad."
     }
+  },
+  "approveFieldSheet": {
+    "title": "¿Aprobar la ficha {{code}}?",
+    "message": "Al aprobarla se completa su tarea de POI con estos datos.",
+    "cancel": "Cancelar",
+    "approve": "Aprobar ficha"
   },
   "rejectFieldSheet": {
     "title": "¿Rechazar la ficha {{code}}?",

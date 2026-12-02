@@ -18,6 +18,7 @@ import {
   MeasurementUnit,
   refusalOf,
 } from './field-sheets-api';
+import { ApproveFieldSheetDialog } from './approve-field-sheet-dialog';
 import { RejectFieldSheetDialog } from './reject-field-sheet-dialog';
 
 /** The data an approval confirms, as the form edits it. */
@@ -259,11 +260,6 @@ function emptySupply(): Review['supplies'][number] {
         </section>
       </div>
 
-      @if (reviewable()) {
-        <p role="note" [class]="banner + ' border-status-info bg-status-info-subtle text-status-info-text'">
-          {{ 'fieldSheetReview.approvalNote' | transloco }}
-        </p>
-      }
       @if (failure(); as reason) {
         <p role="alert" [class]="banner + ' border-status-error bg-status-error-subtle text-status-error-text'">
           {{ reason === true ? ('fieldSheetReview.reviewFailed' | transloco) : reason }}
@@ -381,7 +377,17 @@ export class FieldSheetReview {
     const id = this.id();
     this.failure.set(null);
     await submit(this.reviewForm, async () => {
-      await this.settle(this.fieldSheetsApi.approve(id, approvalOf(this.review())));
+      const code = this.fieldSheet.hasValue() ? this.fieldSheet.value().code : '';
+      const confirmed = await firstValueFrom(
+        this.dialog.open<boolean>(ApproveFieldSheetDialog, {
+          data: code,
+          ariaLabelledBy: ApproveFieldSheetDialog.titleId,
+          backdropClass: 'bg-overlay-scrim',
+        }).closed,
+      );
+      if (confirmed) {
+        await this.settle(this.fieldSheetsApi.approve(id, approvalOf(this.review())));
+      }
     });
   }
 
