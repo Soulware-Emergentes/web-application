@@ -16,6 +16,8 @@ export interface BeneficiaryFollowUp {
   /** The field sheet delivered for it, by its id in sgt; null while pending. */
   submissionId: string | null;
   executionDate: string | null;
+  /** Who the visit was given to, by their id in staff. */
+  responsibleId: string;
   beneficiary: { documentType: LegalDocumentType; documentNumber: string };
 }
 
@@ -38,6 +40,11 @@ export interface FollowUpFilters {
 export class PoiTasksApi {
   private readonly http = inject(HttpClient);
   private readonly api = `${environment.poi.api}/beneficiary-follow-ups`;
+
+  /** @returns the follow-up with that code; an analyst reads any, a member only their own */
+  followUp(code: string): Observable<BeneficiaryFollowUp> {
+    return this.http.get<BeneficiaryFollowUp>(`${this.api}/${encodeURIComponent(code)}`);
+  }
 
   /** @returns a page of the signed-in person's follow-ups, in plan order; poi lists only theirs to a member */
   followUps(filters: FollowUpFilters, page: number, size: number): Observable<BeneficiaryFollowUpsPage> {

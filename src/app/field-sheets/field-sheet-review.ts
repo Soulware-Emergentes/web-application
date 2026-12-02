@@ -10,6 +10,7 @@ import { firstValueFrom, map } from 'rxjs';
 import { DOCUMENT_NUMBER_FORMATS, LEGAL_DOCUMENT_TYPES, LegalDocumentType } from '../beneficiaries/legal-document';
 import { Roles } from '../identity/roles';
 import { FieldSheetStatusBadge } from './field-sheet-status-badge';
+import { FollowUpTaskCard } from './follow-up-task-card';
 import {
   FieldSheet,
   FieldSheetApproval,
@@ -80,7 +81,7 @@ function emptySupply(): Review['supplies'][number] {
  */
 @Component({
   selector: 'app-field-sheet-review',
-  imports: [AiSummaryButton, DatePipe, FieldSheetStatusBadge, FormField, NgOptimizedImage, ReadingMark, RouterLink, TranslocoPipe],
+  imports: [AiSummaryButton, DatePipe, FieldSheetStatusBadge, FollowUpTaskCard, FormField, NgOptimizedImage, ReadingMark, RouterLink, TranslocoPipe],
   host: { class: 'flex min-h-full flex-col gap-lg bg-bg-page p-2xl' },
   template: `
     @if (fieldSheet.error()) {
@@ -139,6 +140,8 @@ function emptySupply(): Review['supplies'][number] {
             <dt class="text-text-secondary">{{ 'fieldSheetReview.submissionDate' | transloco }}</dt>
             <dd class="text-text-primary">{{ sheet.submissionDate | date: 'yyyy-MM-dd HH:mm' }}</dd>
           </dl>
+
+          <app-follow-up-task-card [taskCode]="sheet.taskCode" [submittedBy]="sheet.submittedBy" />
 
           @if (!reviewable()) {
             @if (sheet.evaluationDate) {

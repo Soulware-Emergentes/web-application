@@ -308,6 +308,20 @@
       "supplyAmountRequired": "Ingresa la cantidad."
     }
   },
+  "followUpTask": {
+    "title": "Visita de seguimiento en POI",
+    "loading": "Cargando la visita de seguimiento…",
+    "loadFailed": "No se pudo cargar la visita de seguimiento desde POI.",
+    "beneficiary": "Visita para",
+    "notInRegistry": "No está en el padrón de beneficiarios",
+    "nameLookupFailed": "No se pudo consultar al padrón de beneficiarios quién tiene este documento.",
+    "description": "Descripción",
+    "responsible": "Asignada a",
+    "responsibleIsSubmitter": "El agente de campo que subió esta ficha",
+    "responsibleIsOther": "Alguien distinto del agente de campo que subió esta ficha",
+    "status": "Estado",
+    "executionDate": "Ejecutada"
+  },
   "approveFieldSheet": {
     "title": "¿Aprobar la ficha {{code}}?",
     "message": "Al aprobarla se completa su tarea de POI con estos datos.",

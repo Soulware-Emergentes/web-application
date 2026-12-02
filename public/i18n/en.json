@@ -308,6 +308,20 @@
       "supplyAmountRequired": "Enter the amount."
     }
   },
+  "followUpTask": {
+    "title": "Follow-up visit in POI",
+    "loading": "Loading the follow-up visit…",
+    "loadFailed": "The follow-up visit could not be loaded from POI.",
+    "beneficiary": "Visit for",
+    "notInRegistry": "Not in the beneficiary registry",
+    "nameLookupFailed": "The beneficiary registry could not be asked who holds this document.",
+    "description": "Description",
+    "responsible": "Assigned to",
+    "responsibleIsSubmitter": "The field agent who submitted this field sheet",
+    "responsibleIsOther": "Someone other than the field agent who submitted this field sheet",
+    "status": "Status",
+    "executionDate": "Executed"
+  },
   "approveFieldSheet": {
     "title": "Approve field sheet {{code}}?",
     "message": "Approving completes the field sheet's POI task with these data.",
