@@ -42,7 +42,8 @@
     "session": "Sesión",
     "collapseNavigation": "Contraer menú",
     "expandNavigation": "Expandir menú",
-    "fieldSheets": "Fichas"
+    "fieldSheets": "Fichas",
+    "followUps": "Visitas de seguimiento"
   },
   "plotMap": {
     "createPlot": "Crear terreno",
@@ -142,6 +143,42 @@
     "clearHint": "Este terreno no parece cruzarse con ningún terreno registrado. Al registrarlo se hará una verificación más estricta.",
     "refusedHint": "Este terreno se superpone con terrenos registrados, remarcados en el mapa. Corrija sus vértices para poder registrarlo."
   },
+  "followUps": {
+    "title": "Visitas de seguimiento",
+    "lead": "Las visitas a beneficiarios que POI te tiene planificadas. Sube la ficha desde la visita que registra.",
+    "document": "Documento del beneficiario",
+    "documentPlaceholder": "Número de documento",
+    "code": "Código de tarea",
+    "status": "Estado",
+    "allStatuses": "Todos los estados",
+    "statuses": {
+      "PENDING": "Pendiente",
+      "DELIVERED": "Entregada",
+      "COMPLETED": "Completada"
+    },
+    "search": "Buscar",
+    "clearFilters": "Limpiar filtros",
+    "beneficiary": "Beneficiario",
+    "description": "Descripción",
+    "action": "Acción",
+    "executionDate": "Ejecutada",
+    "checkReview": "Ver revisión",
+    "checkReviewFor": "Ver la revisión de la ficha de la tarea {{code}}",
+    "upload": "Subir ficha",
+    "uploadFor": "Subir la ficha de {{code}}",
+    "viewFieldSheet": "Ver ficha",
+    "namesUnavailable": "No se pudieron cargar los nombres de los beneficiarios; las visitas muestran solo su documento.",
+    "loading": "Cargando tus visitas de seguimiento",
+    "loadFailed": "No se pudieron cargar tus visitas de seguimiento. Revisa tu conexión e inténtalo de nuevo.",
+    "emptyTitle": "No se encontraron visitas de seguimiento",
+    "emptyMessage": "Ninguna visita planificada para ti coincide con estos filtros.",
+    "pagination": "Páginas de visitas de seguimiento",
+    "showing": "Mostrando {{from}}–{{to}} de {{total}}",
+    "rowsPerPage": "Filas por página",
+    "previousPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "page": "Página {{number}}"
+  },
   "fieldSheets": {
     "title": "Fichas",
     "upload": "Subir ficha",
@@ -178,6 +215,38 @@
       "APPROVED": "Aprobada",
       "REJECTED": "Rechazada",
       "VOIDED": "Anulada"
+    }
+  },
+  "uploadFieldSheet": {
+    "title": "Subir ficha",
+    "task": "Visita de seguimiento",
+    "taskPlaceholder": "Elige una visita pendiente",
+    "tasksLoading": "Cargando tus visitas pendientes…",
+    "noTasks": "No tienes visitas pendientes para las que entregar una ficha.",
+    "noTaskTitle": "Ninguna visita elegida",
+    "noTaskHint": "Elige arriba una visita pendiente para ver a su beneficiario, para qué es la visita y dónde está su parcela.",
+    "plot": "Parcela",
+    "plotLoading": "Cargando la parcela del beneficiario…",
+    "plotFailed": "No se pudo cargar la parcela. Revisa tu conexión e inténtalo de nuevo.",
+    "noPlot": "El beneficiario no tiene una parcela registrada.",
+    "beneficiary": "Beneficiario",
+    "description": "Descripción",
+    "scan": "Arrastra la ficha en PDF aquí",
+    "scanHint": "o selecciona un archivo desde tu equipo",
+    "scanReadyHint": "PDF adjunto · Selecciona aquí para cambiarlo",
+    "preview": "Vista previa del escaneo adjunto",
+    "previewEmpty": "El PDF adjunto se muestra aquí",
+    "scanRefused": "Archivo rechazado",
+    "scanRefusedHint": "Selecciona una copia de la ficha en PDF",
+    "confirmTitle": "¿Subir esta ficha?",
+    "confirmFor": "Para la visita de seguimiento {{task}}",
+    "readyHint": "Comprueba que todas las páginas y firmas sean legibles. La ficha pasa a revisión cuando POI la acepte.",
+    "cancel": "Cancelar",
+    "send": "Subir ficha",
+    "sending": "Subiendo…",
+    "errors": {
+      "sendFailed": "No se pudo subir la ficha. Revisa tu conexión e inténtalo de nuevo.",
+      "tasksFailed": "No se pudieron cargar tus visitas pendientes. Revisa tu conexión e inténtalo de nuevo."
     }
   },
   "fieldSheetReview": {

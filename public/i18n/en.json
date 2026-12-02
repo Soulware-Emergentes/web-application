@@ -42,7 +42,8 @@
     "session": "Session",
     "collapseNavigation": "Collapse menu",
     "expandNavigation": "Expand menu",
-    "fieldSheets": "Field sheets"
+    "fieldSheets": "Field sheets",
+    "followUps": "Follow-up visits"
   },
   "plotMap": {
     "createPlot": "Create plot",
@@ -142,6 +143,42 @@
     "clearHint": "This plot does not seem to cross any registered plot. A stricter check will run when you register it.",
     "refusedHint": "This plot overlaps registered plots, outlined on the map. Change its vertices to register it."
   },
+  "followUps": {
+    "title": "Follow-up visits",
+    "lead": "The beneficiary visits planned for you in POI. Upload the field sheet from the visit it records.",
+    "document": "Beneficiary document",
+    "documentPlaceholder": "Document number",
+    "code": "Task code",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "statuses": {
+      "PENDING": "Pending",
+      "DELIVERED": "Delivered",
+      "COMPLETED": "Completed"
+    },
+    "search": "Search",
+    "clearFilters": "Clear filters",
+    "beneficiary": "Beneficiary",
+    "description": "Description",
+    "action": "Action",
+    "executionDate": "Executed",
+    "checkReview": "Check review",
+    "checkReviewFor": "Check the review of the field sheet for task {{code}}",
+    "upload": "Upload field sheet",
+    "uploadFor": "Upload the field sheet for {{code}}",
+    "viewFieldSheet": "View field sheet",
+    "namesUnavailable": "Beneficiary names could not be loaded; visits show their documents only.",
+    "loading": "Loading your follow-up visits",
+    "loadFailed": "Your follow-up visits could not be loaded. Check your connection and try again.",
+    "emptyTitle": "No follow-up visits found",
+    "emptyMessage": "No visit planned for you matches these filters.",
+    "pagination": "Follow-up visits pages",
+    "showing": "Showing {{from}}–{{to}} of {{total}}",
+    "rowsPerPage": "Rows per page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "page": "Page {{number}}"
+  },
   "fieldSheets": {
     "title": "Field sheets",
     "upload": "Upload field sheet",
@@ -178,6 +215,38 @@
       "APPROVED": "Approved",
       "REJECTED": "Rejected",
       "VOIDED": "Voided"
+    }
+  },
+  "uploadFieldSheet": {
+    "title": "Upload field sheet",
+    "task": "Follow-up visit",
+    "taskPlaceholder": "Choose a pending visit",
+    "tasksLoading": "Loading your pending visits…",
+    "noTasks": "You have no pending visits to hand a field sheet in for.",
+    "noTaskTitle": "No visit chosen",
+    "noTaskHint": "Choose a pending visit above to see its beneficiary, what the visit is for and where their plot lies.",
+    "plot": "Plot",
+    "plotLoading": "Loading the beneficiary's plot…",
+    "plotFailed": "The plot could not be loaded. Check your connection and try again.",
+    "noPlot": "The beneficiary has no registered plot.",
+    "beneficiary": "Beneficiary",
+    "description": "Description",
+    "scan": "Drop the field sheet PDF here",
+    "scanHint": "or choose a file from your computer",
+    "scanReadyHint": "PDF attached · Choose here to change it",
+    "preview": "Preview of the attached scan",
+    "previewEmpty": "The attached PDF shows here",
+    "scanRefused": "File refused",
+    "scanRefusedHint": "Choose a PDF copy of the field sheet",
+    "confirmTitle": "Upload this field sheet?",
+    "confirmFor": "For follow-up visit {{task}}",
+    "readyHint": "Check that every page and signature is legible. The field sheet goes into review once POI accepts it.",
+    "cancel": "Cancel",
+    "send": "Upload field sheet",
+    "sending": "Uploading…",
+    "errors": {
+      "sendFailed": "The field sheet could not be uploaded. Check your connection and try again.",
+      "tasksFailed": "Your pending visits could not be loaded. Check your connection and try again."
     }
   },
   "fieldSheetReview": {

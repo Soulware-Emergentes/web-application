@@ -31,8 +31,16 @@ export const routes: Routes = [
         loadComponent: () => import('./plots/plot-map').then((m) => m.PlotMap),
       },
       {
+        path: 'follow-ups',
+        loadComponent: () => import('./field-sheets/follow-ups').then((m) => m.FollowUps),
+      },
+      {
         path: 'field-sheets',
         loadComponent: () => import('./field-sheets/field-sheets').then((m) => m.FieldSheets),
+      },
+      {
+        path: 'field-sheets/upload',
+        loadComponent: () => import('./field-sheets/upload-field-sheet').then((m) => m.UploadFieldSheet),
       },
       {
         path: 'field-sheets/:id',

@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormField, form } from '@angular/forms/signals';
@@ -6,7 +6,8 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Roles } from '../identity/roles';
 import { FieldSheetStatusBadge } from './field-sheet-status-badge';
-import { FIELD_SHEET_STATUSES, FieldSheetFilters, FieldSheetsApi, FieldSheetsPage } from './field-sheets-api';
+import { FIELD_SHEET_STATUSES, FieldSheet, FieldSheetFilters, FieldSheetsApi, FieldSheetsPage } from './field-sheets-api';
+import { SubmittedNotice, submittedOnArrival } from './submitted-notice';
 
 const PAGE_SIZES = [10, 20, 50] as const;
 /** How many page numbers show either side of the current one. */
@@ -22,12 +23,26 @@ function noFilters(): FieldSheetFilters {
  */
 @Component({
   selector: 'app-field-sheets',
-  imports: [DatePipe, FieldSheetStatusBadge, FormField, RouterLink, TranslocoPipe],
+  imports: [DatePipe, FieldSheetStatusBadge, FormField, NgOptimizedImage, RouterLink, SubmittedNotice, TranslocoPipe],
   host: { class: 'flex min-h-full flex-col gap-xl bg-bg-page p-2xl' },
   template: `
     <header class="flex items-center gap-md">
       <h1 class="flex-1 text-h2 text-text-primary">{{ 'fieldSheets.title' | transloco }}</h1>
+      @if (isFieldAgent()) {
+        <a
+          class="flex h-12 items-center gap-sm rounded-md bg-brand-primary px-xl text-label-lg text-text-on-primary hover:bg-brand-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus active:bg-brand-primary-pressed"
+          routerLink="/field-sheets/upload"
+          [queryParams]="{ from: 'field-sheets' }"
+        >
+          <img ngSrc="/icons/upload.svg" width="20" height="20" alt="" class="brightness-0 invert" />
+          {{ 'fieldSheets.upload' | transloco }}
+        </a>
+      }
     </header>
+
+    @if (submitted(); as fieldSheet) {
+      <app-submitted-notice [fieldSheet]="fieldSheet" (dismissed)="submitted.set(null)" />
+    }
 
     <form class="flex flex-wrap items-end gap-md" role="search" novalidate (submit)="search($event)">
       <div class="flex w-44 flex-col gap-xs">
@@ -198,7 +213,10 @@ export class FieldSheets {
 
   protected readonly statuses = FIELD_SHEET_STATUSES;
   protected readonly pageSizes = PAGE_SIZES;
+  protected readonly isFieldAgent = computed(() => this.roles.active() === 'field-agent');
   protected readonly isAssistant = computed(() => this.roles.active() === 'general-management-assistant');
+  /** The field sheet the field agent just handed in, until they dismiss the notice. */
+  protected readonly submitted = signal<FieldSheet | null>(submittedOnArrival());
 
   /** The filters as being edited, applied only when searched. */
   private readonly filters = signal<FieldSheetFilters>(noFilters());
