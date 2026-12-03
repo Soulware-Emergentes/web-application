@@ -24,6 +24,7 @@ import { ReadingMark, marksOf, valuesOf } from './reading-mark';
 import { AiSummaryButton } from './ai-summary-button';
 import { ApproveFieldSheetDialog } from './approve-field-sheet-dialog';
 import { RejectFieldSheetDialog } from './reject-field-sheet-dialog';
+import { ScanIntegrity } from './scan-integrity';
 
 /** The data an approval confirms, as the form edits it. */
 interface Review {
@@ -81,8 +82,8 @@ function emptySupply(): Review['supplies'][number] {
  */
 @Component({
   selector: 'app-field-sheet-review',
-  imports: [AiSummaryButton, DatePipe, FieldSheetStatusBadge, FollowUpTaskCard, FormField, NgOptimizedImage, ReadingMark, RouterLink, TranslocoPipe],
-  host: { class: 'flex min-h-full flex-col gap-lg bg-bg-page p-2xl' },
+  imports: [AiSummaryButton, DatePipe, FieldSheetStatusBadge, FollowUpTaskCard, FormField, NgOptimizedImage, ReadingMark, RouterLink, ScanIntegrity, TranslocoPipe],
+  host: { class: 'flex min-h-full flex-col gap-lg bg-bg-page p-2xl lg:h-full' },
   template: `
     @if (fieldSheet.error()) {
       <p role="alert" class="rounded-md bg-status-error-subtle px-lg py-md text-body-sm text-status-error-text">
@@ -90,38 +91,84 @@ function emptySupply(): Review['supplies'][number] {
       </p>
       <a [routerLink]="backTo" [class]="secondaryButton + ' self-start'">{{ 'fieldSheetReview.back' | transloco }}</a>
     } @else if (fieldSheet.value(); as sheet) {
-      <header class="flex flex-wrap items-center gap-md">
+      <header class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-md">
         <h1 class="text-h2 text-text-primary">
           {{ (reviewable() ? 'fieldSheetReview.validateTitle' : 'fieldSheetReview.title') | transloco: { code: sheet.code } }}
         </h1>
         <app-field-sheet-status-badge [status]="sheet.status" />
+        @if (sheet.status !== 'DELIVERED') {
+          <span class="group relative inline-flex">
+            <button
+              type="button"
+              class="grid size-8 place-items-center rounded-full text-text-secondary hover:bg-bg-muted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
+              aria-describedby="status-note"
+              [attr.aria-label]="'fieldSheetReview.statusInfo' | transloco"
+            >
+              <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="10" cy="10" r="8" />
+                <path d="M10 9v5" stroke-linecap="round" />
+                <circle cx="10" cy="6.25" r="0.6" fill="currentColor" />
+              </svg>
+            </button>
+            <span
+              id="status-note"
+              role="tooltip"
+              class="invisible absolute left-0 top-full z-10 mt-xs w-80 rounded-md border px-md py-sm text-body-sm opacity-0 shadow-md transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+              [class]="noteTone[sheet.status]"
+            >
+              @switch (sheet.status) {
+                @case ('APPROVED') {
+                  {{ 'fieldSheetReview.approved' | transloco: { date: (sheet.reviewDate | date: 'yyyy-MM-dd HH:mm') } }}
+                }
+                @case ('REJECTED') {
+                  {{ 'fieldSheetReview.rejected' | transloco: { date: (sheet.reviewDate | date: 'yyyy-MM-dd HH:mm') } }}
+                }
+                @case ('SUBMITTED') {
+                  {{ 'fieldSheetReview.awaitingPoi' | transloco }}
+                }
+                @case ('VOIDED') {
+                  {{ 'fieldSheetReview.voided' | transloco }}
+                }
+              }
+            </span>
+          </span>
+        }
+        </div>
+
+        <div class="flex flex-wrap items-center gap-md">
+          <a [routerLink]="backTo" [class]="secondaryButton">{{ 'fieldSheetReview.back' | transloco }}</a>
+          @if (reviewable()) {
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              class="h-12 rounded-md bg-status-error px-xl text-label-lg text-text-on-primary hover:bg-status-error-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus active:bg-status-error-pressed disabled:opacity-60"
+              [disabled]="busy()"
+              (click)="reject(sheet)"
+            >
+              {{ 'fieldSheetReview.reject' | transloco }}
+            </button>
+            <button
+              type="submit"
+              form="review-form"
+              class="h-12 rounded-md bg-brand-primary px-xl text-label-lg text-text-on-primary hover:bg-brand-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus active:bg-brand-primary-pressed disabled:opacity-60"
+              [disabled]="busy()"
+              [class.cursor-wait]="busy()"
+            >
+              {{ 'fieldSheetReview.approve' | transloco }}
+            </button>
+          }
+        </div>
       </header>
 
-      @switch (sheet.status) {
-        @case ('APPROVED') {
-          <p role="status" [class]="banner + ' border-status-success bg-status-success-subtle text-status-success-text'">
-            {{ 'fieldSheetReview.approved' | transloco: { date: (sheet.reviewDate | date: 'yyyy-MM-dd HH:mm') } }}
-          </p>
-        }
-        @case ('REJECTED') {
-          <p role="status" [class]="banner + ' border-status-error bg-status-error-subtle text-status-error-text'">
-            {{ 'fieldSheetReview.rejected' | transloco: { date: (sheet.reviewDate | date: 'yyyy-MM-dd HH:mm') } }}
-          </p>
-        }
-        @case ('SUBMITTED') {
-          <p role="status" [class]="banner + ' border-status-info bg-status-info-subtle text-status-info-text'">
-            {{ 'fieldSheetReview.awaitingPoi' | transloco }}
-          </p>
-        }
-        @case ('VOIDED') {
-          <p role="status" [class]="banner + ' border-border-default bg-status-neutral-subtle text-status-neutral-text'">
-            {{ 'fieldSheetReview.voided' | transloco }}
-          </p>
-        }
+      @if (failure(); as reason) {
+        <p role="alert" [class]="banner + ' border-status-error bg-status-error-subtle text-status-error-text'">
+          {{ reason === true ? ('fieldSheetReview.reviewFailed' | transloco) : reason }}
+        </p>
       }
 
-      <div class="grid min-h-0 flex-1 gap-lg lg:grid-cols-2">
-        <section class="flex flex-col gap-lg rounded-lg border border-border-default bg-bg-surface p-xl" aria-labelledby="review-data-title">
+      <div class="grid min-h-0 flex-1 gap-lg lg:grid-cols-2 lg:grid-rows-1">
+        <section class="flex flex-col gap-lg rounded-lg border border-border-default bg-bg-surface p-xl lg:min-h-0 lg:overflow-y-auto" aria-labelledby="review-data-title">
           <header class="flex flex-col gap-xs">
             <div class="flex flex-wrap items-center justify-between gap-md">
               <h2 id="review-data-title" class="text-h4 text-text-primary">{{ 'fieldSheetReview.data' | transloco }}</h2>
@@ -145,36 +192,94 @@ function emptySupply(): Review['supplies'][number] {
 
           @if (!reviewable()) {
             @if (sheet.evaluationDate) {
-              <dl class="grid grid-cols-[auto_1fr] gap-x-lg gap-y-sm border-t border-border-default pt-lg text-body-sm">
-                <dt class="text-text-secondary">{{ 'fieldSheetReview.beneficiaryDocument' | transloco }}</dt>
-                <dd class="flex flex-wrap items-center gap-sm text-text-primary">
-                  {{ 'createPlot.documentTypes.' + sheet.beneficiaryDocumentType | transloco }} {{ sheet.beneficiaryDocumentNumber }}
-                  <app-reading-mark [mark]="confirmedMarks().document" />
-                </dd>
-                <dt class="text-text-secondary">{{ 'fieldSheetReview.evaluationDate' | transloco }}</dt>
-                <dd class="flex flex-wrap items-center gap-sm text-text-primary">
-                  {{ sheet.evaluationDate | date: 'yyyy-MM-dd HH:mm' }}
-                  <app-reading-mark [mark]="confirmedMarks().evaluationDate" />
-                </dd>
-                <dt class="text-text-secondary">{{ 'fieldSheetReview.securementDate' | transloco }}</dt>
-                <dd class="flex flex-wrap items-center gap-sm" [class]="sheet.securementDate ? 'text-text-primary' : 'text-text-secondary'">
-                  {{ sheet.securementDate ? (sheet.securementDate | date: 'yyyy-MM-dd HH:mm') : '—' }}
-                  <app-reading-mark [mark]="confirmedMarks().securementDate" />
-                </dd>
-                <dt class="text-text-secondary">{{ 'fieldSheetReview.supplies' | transloco }}</dt>
-                <dd class="text-text-primary">
-                  @for (supply of sheet.usedSupplies; track $index) {
-                    <span class="block">{{ supply.name }} · {{ supply.amount }} {{ 'fieldSheetReview.units.' + supply.unit | transloco }}</span>
-                  } @empty {
-                    <span class="text-text-secondary">{{ 'fieldSheetReview.noSuppliesUsed' | transloco }}</span>
+              <section class="flex flex-col gap-md border-t border-border-default pt-lg" aria-labelledby="confirmed-title">
+                <header class="flex flex-wrap items-baseline justify-between gap-sm">
+                  <h3 id="confirmed-title" class="text-label-md text-text-primary">{{ 'fieldSheetReview.confirmedTitle' | transloco }}</h3>
+                  @if (sheet.reviewDate) {
+                    <p class="text-caption text-text-secondary">
+                      {{ 'fieldSheetReview.reviewedOn' | transloco: { date: (sheet.reviewDate | date: 'yyyy-MM-dd HH:mm') } }}
+                    </p>
                   }
-                  <app-reading-mark [mark]="confirmedMarks().supplies" />
-                </dd>
+                </header>
+
+                <dl class="grid gap-sm sm:grid-cols-2">
+                  <div [class]="tile + ' sm:col-span-2'">
+                    <dt class="flex flex-wrap items-center justify-between gap-sm text-caption text-text-secondary">
+                      {{ 'fieldSheetReview.beneficiaryDocument' | transloco }}
+                      <app-reading-mark [mark]="confirmedMarks().document" />
+                    </dt>
+                    <dd class="text-body-md font-semibold text-text-primary">
+                      {{ 'createPlot.documentTypes.' + sheet.beneficiaryDocumentType | transloco }}
+                      <span class="tabular-nums">{{ sheet.beneficiaryDocumentNumber }}</span>
+                    </dd>
+                  </div>
+                  <div [class]="tile">
+                    <dt class="flex flex-wrap items-center justify-between gap-sm text-caption text-text-secondary">
+                      {{ 'fieldSheetReview.evaluationDate' | transloco }}
+                      <app-reading-mark [mark]="confirmedMarks().evaluationDate" />
+                    </dt>
+                    <dd class="text-body-md tabular-nums text-text-primary">{{ sheet.evaluationDate | date: 'yyyy-MM-dd HH:mm' }}</dd>
+                  </div>
+                  <div [class]="tile">
+                    <dt class="flex flex-wrap items-center justify-between gap-sm text-caption text-text-secondary">
+                      {{ 'fieldSheetReview.securementDate' | transloco }}
+                      <app-reading-mark [mark]="confirmedMarks().securementDate" />
+                    </dt>
+                    <dd class="text-body-md tabular-nums" [class]="sheet.securementDate ? 'text-text-primary' : 'text-text-secondary'">
+                      {{ sheet.securementDate ? (sheet.securementDate | date: 'yyyy-MM-dd HH:mm') : '—' }}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div class="flex flex-col gap-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-sm">
+                    <h4 class="text-caption text-text-secondary">{{ 'fieldSheetReview.supplies' | transloco }}</h4>
+                    <app-reading-mark [mark]="confirmedMarks().supplies" />
+                  </div>
+                  @if (sheet.usedSupplies.length > 0) {
+                    <div class="overflow-hidden rounded-md border border-border-default">
+                      <table class="w-full text-body-sm">
+                      <thead class="bg-bg-muted text-left text-caption text-text-secondary">
+                        <tr>
+                          <th scope="col" class="px-md py-xs font-medium">{{ 'fieldSheetReview.supplyColumn' | transloco }}</th>
+                          <th scope="col" class="px-md py-xs text-right font-medium">{{ 'fieldSheetReview.amountColumn' | transloco }}</th>
+                          <th scope="col" class="px-md py-xs font-medium">{{ 'fieldSheetReview.unitColumn' | transloco }}</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-border-default text-text-primary">
+                        @for (supply of sheet.usedSupplies; track $index) {
+                          <tr>
+                            <td class="px-md py-sm">{{ supply.name }}</td>
+                            <td class="px-md py-sm text-right tabular-nums">{{ supply.amount }}</td>
+                            <td class="px-md py-sm text-text-secondary">{{ 'fieldSheetReview.units.' + supply.unit | transloco }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                      </table>
+                    </div>
+                  } @else {
+                    <p class="rounded-md border border-dashed border-border-strong px-md py-sm text-body-sm text-text-secondary">
+                      {{ 'fieldSheetReview.noSuppliesUsed' | transloco }}
+                    </p>
+                  }
+                </div>
+              </section>
+            } @else if (sheet.status === 'REJECTED') {
+              <div class="flex flex-1 flex-col items-center justify-center gap-sm rounded-md border border-status-error bg-status-error-subtle px-xl py-2xl text-center">
+                <span class="grid size-12 place-items-center rounded-full bg-bg-surface text-status-error-text" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M9 9l6 6M15 9l-6 6" />
+                  </svg>
+                </span>
+                <p class="text-label-md text-status-error-text">{{ 'fieldSheetReview.rejectedTitle' | transloco }}</p>
                 @if (sheet.reviewDate) {
-                  <dt class="text-text-secondary">{{ 'fieldSheetReview.reviewDate' | transloco }}</dt>
-                  <dd class="text-text-primary">{{ sheet.reviewDate | date: 'yyyy-MM-dd HH:mm' }}</dd>
+                  <p class="text-caption text-status-error-text">
+                    {{ 'fieldSheetReview.reviewedOn' | transloco: { date: (sheet.reviewDate | date: 'yyyy-MM-dd HH:mm') } }}
+                  </p>
                 }
-              </dl>
+                <p class="max-w-96 text-body-sm text-text-secondary">{{ 'fieldSheetReview.rejectedDetail' | transloco }}</p>
+              </div>
             } @else {
               <div class="flex flex-1 flex-col items-center justify-center gap-sm rounded-md border border-dashed border-border-strong bg-bg-muted px-xl py-2xl text-center">
                 <img ngSrc="/icons/field-sheets.svg" width="28" height="28" alt="" class="brightness-0 opacity-40" />
@@ -302,8 +407,11 @@ function emptySupply(): Review['supplies'][number] {
           }
         </section>
 
-        <section class="flex min-h-[32rem] flex-col gap-md rounded-lg border border-border-default bg-bg-surface p-xl" aria-labelledby="review-scan-title">
-          <h2 id="review-scan-title" class="text-h4 text-text-primary">{{ 'fieldSheetReview.scan' | transloco }}</h2>
+        <section class="flex min-h-128 flex-col gap-md lg:min-h-0 rounded-lg border border-border-default bg-bg-surface p-xl" aria-labelledby="review-scan-title">
+          <header class="flex flex-wrap items-start justify-between gap-md">
+            <h2 id="review-scan-title" class="text-h4 text-text-primary">{{ 'fieldSheetReview.scan' | transloco }}</h2>
+            <app-scan-integrity [fieldSheetId]="sheet.id" />
+          </header>
           @if (scan.error()) {
             <p role="alert" class="text-body-sm text-status-error-text">{{ 'fieldSheetReview.scanFailed' | transloco }}</p>
           } @else if (scan.value(); as url) {
@@ -313,36 +421,6 @@ function emptySupply(): Review['supplies'][number] {
           }
         </section>
       </div>
-
-      @if (failure(); as reason) {
-        <p role="alert" [class]="banner + ' border-status-error bg-status-error-subtle text-status-error-text'">
-          {{ reason === true ? ('fieldSheetReview.reviewFailed' | transloco) : reason }}
-        </p>
-      }
-
-      <footer class="flex flex-wrap justify-end gap-md">
-        <a [routerLink]="backTo" [class]="secondaryButton">{{ 'fieldSheetReview.back' | transloco }}</a>
-        @if (reviewable()) {
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            class="h-12 rounded-md bg-status-error px-xl text-label-lg text-text-on-primary hover:bg-status-error-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus active:bg-status-error-pressed disabled:opacity-60"
-            [disabled]="busy()"
-            (click)="reject(sheet)"
-          >
-            {{ 'fieldSheetReview.reject' | transloco }}
-          </button>
-          <button
-            type="submit"
-            form="review-form"
-            class="h-12 rounded-md bg-brand-primary px-xl text-label-lg text-text-on-primary hover:bg-brand-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus active:bg-brand-primary-pressed disabled:opacity-60"
-            [disabled]="busy()"
-            [class.cursor-wait]="busy()"
-          >
-            {{ 'fieldSheetReview.approve' | transloco }}
-          </button>
-        }
-      </footer>
     } @else {
       <p class="flex items-center gap-sm text-body-md text-text-secondary" role="status">
         <span class="size-5 animate-spin rounded-full border-2 border-border-default border-t-brand-primary" aria-hidden="true"></span>
@@ -372,6 +450,14 @@ export class FieldSheetReview {
   protected readonly secondaryButton =
     'inline-flex h-12 items-center rounded-md border border-brand-primary bg-bg-surface px-xl text-label-lg text-brand-primary hover:bg-brand-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus';
   protected readonly banner = 'rounded-md border px-lg py-md text-body-sm';
+  /** The tone of the note on what a field sheet's status means, by status. */
+  protected readonly noteTone: Record<string, string> = {
+    APPROVED: 'border-status-success bg-status-success-subtle text-status-success-text',
+    REJECTED: 'border-status-error bg-status-error-subtle text-status-error-text',
+    SUBMITTED: 'border-status-info bg-status-info-subtle text-status-info-text',
+    VOIDED: 'border-border-default bg-status-neutral-subtle text-status-neutral-text',
+  };
+  protected readonly tile = 'flex flex-col gap-2xs rounded-md border border-border-default bg-bg-muted px-md py-sm';
   protected readonly documentTypes = LEGAL_DOCUMENT_TYPES;
   protected readonly units = MEASUREMENT_UNITS;
 
