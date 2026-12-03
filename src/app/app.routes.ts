@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { fieldAgentGuard } from './identity/field-agent.guard';
 import { home } from './identity/home';
 import { identityGuard } from './identity/identity.guard';
 
@@ -28,6 +29,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: home },
       {
         path: 'map',
+        canActivate: [fieldAgentGuard],
         loadComponent: () => import('./plots/plot-map').then((m) => m.PlotMap),
       },
       {
