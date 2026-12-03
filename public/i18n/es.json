@@ -275,6 +275,7 @@
     "notEvaluated": "Gerencia general completa la evaluación cuando revisa la ficha contra su PDF.",
     "noSuppliesUsed": "Ninguno",
     "reviewDate": "Revisada",
+    "statusInfo": "Qué significa este estado",
     "confirmedTitle": "Evaluación confirmada",
     "reviewedOn": "Revisada el {{date}}",
     "supplyColumn": "Insumo",

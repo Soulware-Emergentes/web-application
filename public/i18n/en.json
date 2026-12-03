@@ -275,6 +275,7 @@
     "notEvaluated": "General management fills in the evaluation when they review the field sheet against its PDF.",
     "noSuppliesUsed": "None",
     "reviewDate": "Reviewed",
+    "statusInfo": "What this status means",
     "confirmedTitle": "Confirmed evaluation",
     "reviewedOn": "Reviewed {{date}}",
     "supplyColumn": "Supply",
