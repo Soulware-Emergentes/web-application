@@ -146,36 +146,78 @@ function emptySupply(): Review['supplies'][number] {
 
           @if (!reviewable()) {
             @if (sheet.evaluationDate) {
-              <dl class="grid grid-cols-[auto_1fr] gap-x-lg gap-y-sm border-t border-border-default pt-lg text-body-sm">
-                <dt class="text-text-secondary">{{ 'fieldSheetReview.beneficiaryDocument' | transloco }}</dt>
-                <dd class="flex flex-wrap items-center gap-sm text-text-primary">
-                  {{ 'createPlot.documentTypes.' + sheet.beneficiaryDocumentType | transloco }} {{ sheet.beneficiaryDocumentNumber }}
-                  <app-reading-mark [mark]="confirmedMarks().document" />
-                </dd>
-                <dt class="text-text-secondary">{{ 'fieldSheetReview.evaluationDate' | transloco }}</dt>
-                <dd class="flex flex-wrap items-center gap-sm text-text-primary">
-                  {{ sheet.evaluationDate | date: 'yyyy-MM-dd HH:mm' }}
-                  <app-reading-mark [mark]="confirmedMarks().evaluationDate" />
-                </dd>
-                <dt class="text-text-secondary">{{ 'fieldSheetReview.securementDate' | transloco }}</dt>
-                <dd class="flex flex-wrap items-center gap-sm" [class]="sheet.securementDate ? 'text-text-primary' : 'text-text-secondary'">
-                  {{ sheet.securementDate ? (sheet.securementDate | date: 'yyyy-MM-dd HH:mm') : '—' }}
-                  <app-reading-mark [mark]="confirmedMarks().securementDate" />
-                </dd>
-                <dt class="text-text-secondary">{{ 'fieldSheetReview.supplies' | transloco }}</dt>
-                <dd class="text-text-primary">
-                  @for (supply of sheet.usedSupplies; track $index) {
-                    <span class="block">{{ supply.name }} · {{ supply.amount }} {{ 'fieldSheetReview.units.' + supply.unit | transloco }}</span>
-                  } @empty {
-                    <span class="text-text-secondary">{{ 'fieldSheetReview.noSuppliesUsed' | transloco }}</span>
+              <section class="flex flex-col gap-md border-t border-border-default pt-lg" aria-labelledby="confirmed-title">
+                <header class="flex flex-wrap items-baseline justify-between gap-sm">
+                  <h3 id="confirmed-title" class="text-label-md text-text-primary">{{ 'fieldSheetReview.confirmedTitle' | transloco }}</h3>
+                  @if (sheet.reviewDate) {
+                    <p class="text-caption text-text-secondary">
+                      {{ 'fieldSheetReview.reviewedOn' | transloco: { date: (sheet.reviewDate | date: 'yyyy-MM-dd HH:mm') } }}
+                    </p>
                   }
-                  <app-reading-mark [mark]="confirmedMarks().supplies" />
-                </dd>
-                @if (sheet.reviewDate) {
-                  <dt class="text-text-secondary">{{ 'fieldSheetReview.reviewDate' | transloco }}</dt>
-                  <dd class="text-text-primary">{{ sheet.reviewDate | date: 'yyyy-MM-dd HH:mm' }}</dd>
-                }
-              </dl>
+                </header>
+
+                <dl class="grid gap-sm sm:grid-cols-2">
+                  <div [class]="tile + ' sm:col-span-2'">
+                    <dt class="flex flex-wrap items-center justify-between gap-sm text-caption text-text-secondary">
+                      {{ 'fieldSheetReview.beneficiaryDocument' | transloco }}
+                      <app-reading-mark [mark]="confirmedMarks().document" />
+                    </dt>
+                    <dd class="text-body-md font-semibold text-text-primary">
+                      {{ 'createPlot.documentTypes.' + sheet.beneficiaryDocumentType | transloco }}
+                      <span class="tabular-nums">{{ sheet.beneficiaryDocumentNumber }}</span>
+                    </dd>
+                  </div>
+                  <div [class]="tile">
+                    <dt class="flex flex-wrap items-center justify-between gap-sm text-caption text-text-secondary">
+                      {{ 'fieldSheetReview.evaluationDate' | transloco }}
+                      <app-reading-mark [mark]="confirmedMarks().evaluationDate" />
+                    </dt>
+                    <dd class="text-body-md tabular-nums text-text-primary">{{ sheet.evaluationDate | date: 'yyyy-MM-dd HH:mm' }}</dd>
+                  </div>
+                  <div [class]="tile">
+                    <dt class="flex flex-wrap items-center justify-between gap-sm text-caption text-text-secondary">
+                      {{ 'fieldSheetReview.securementDate' | transloco }}
+                      <app-reading-mark [mark]="confirmedMarks().securementDate" />
+                    </dt>
+                    <dd class="text-body-md tabular-nums" [class]="sheet.securementDate ? 'text-text-primary' : 'text-text-secondary'">
+                      {{ sheet.securementDate ? (sheet.securementDate | date: 'yyyy-MM-dd HH:mm') : '—' }}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div class="flex flex-col gap-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-sm">
+                    <h4 class="text-caption text-text-secondary">{{ 'fieldSheetReview.supplies' | transloco }}</h4>
+                    <app-reading-mark [mark]="confirmedMarks().supplies" />
+                  </div>
+                  @if (sheet.usedSupplies.length > 0) {
+                    <div class="overflow-hidden rounded-md border border-border-default">
+                      <table class="w-full text-body-sm">
+                      <thead class="bg-bg-muted text-left text-caption text-text-secondary">
+                        <tr>
+                          <th scope="col" class="px-md py-xs font-medium">{{ 'fieldSheetReview.supplyColumn' | transloco }}</th>
+                          <th scope="col" class="px-md py-xs text-right font-medium">{{ 'fieldSheetReview.amountColumn' | transloco }}</th>
+                          <th scope="col" class="px-md py-xs font-medium">{{ 'fieldSheetReview.unitColumn' | transloco }}</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-border-default text-text-primary">
+                        @for (supply of sheet.usedSupplies; track $index) {
+                          <tr>
+                            <td class="px-md py-sm">{{ supply.name }}</td>
+                            <td class="px-md py-sm text-right tabular-nums">{{ supply.amount }}</td>
+                            <td class="px-md py-sm text-text-secondary">{{ 'fieldSheetReview.units.' + supply.unit | transloco }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                      </table>
+                    </div>
+                  } @else {
+                    <p class="rounded-md border border-dashed border-border-strong px-md py-sm text-body-sm text-text-secondary">
+                      {{ 'fieldSheetReview.noSuppliesUsed' | transloco }}
+                    </p>
+                  }
+                </div>
+              </section>
             } @else {
               <div class="flex flex-1 flex-col items-center justify-center gap-sm rounded-md border border-dashed border-border-strong bg-bg-muted px-xl py-2xl text-center">
                 <img ngSrc="/icons/field-sheets.svg" width="28" height="28" alt="" class="brightness-0 opacity-40" />
@@ -376,6 +418,7 @@ export class FieldSheetReview {
   protected readonly secondaryButton =
     'inline-flex h-12 items-center rounded-md border border-brand-primary bg-bg-surface px-xl text-label-lg text-brand-primary hover:bg-brand-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus';
   protected readonly banner = 'rounded-md border px-lg py-md text-body-sm';
+  protected readonly tile = 'flex flex-col gap-2xs rounded-md border border-border-default bg-bg-muted px-md py-sm';
   protected readonly documentTypes = LEGAL_DOCUMENT_TYPES;
   protected readonly units = MEASUREMENT_UNITS;
 
