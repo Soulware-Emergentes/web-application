@@ -90,6 +90,33 @@ export interface FieldSheetApproval {
   securementDate: string | null;
 }
 
+/** Where the anchoring of a scan's fingerprint stands: sent while its transaction waits to be mined, confirmed once mined. */
+export type AnchoringStatus = 'SENT' | 'CONFIRMED';
+
+/** The transaction that recorded a scan's fingerprint on the blockchain, as part of a batch. */
+export interface Anchoring {
+  status: AnchoringStatus;
+  transactionHash: string;
+  /** The chain it was sent to, such as 11155111 for Sepolia or 31337 for a local Anvil. */
+  chainId: number;
+  /** Null until CONFIRMED. */
+  blockNumber: number | null;
+  minedAt: string | null;
+}
+
+/** Whether a field sheet's scan is still the one submitted, and whether the blockchain vouches for it. */
+export interface ScanIntegrity {
+  /** Null for a field sheet submitted before scans were fingerprinted. */
+  recordedFingerprint: string | null;
+  currentFingerprint: string;
+  /** Null when no fingerprint was recorded. */
+  scanIntact: boolean | null;
+  /** Null until a batch anchors the recorded fingerprint. */
+  anchoring: Anchoring | null;
+  /** Once the anchoring is CONFIRMED, whether the chain vouches for the recorded fingerprint; null until then. */
+  anchorVerified: boolean | null;
+}
+
 /** A signed link to the object store, good until it expires. */
 export interface ScanLink {
   key: string;
@@ -114,6 +141,10 @@ export class FieldSheetsApi {
 
   scan(id: string): Observable<ScanLink> {
     return this.http.get<ScanLink>(`${this.api}/${encodeURIComponent(id)}/scan`);
+  }
+
+  integrity(id: string): Observable<ScanIntegrity> {
+    return this.http.get<ScanIntegrity>(`${this.api}/${encodeURIComponent(id)}/integrity`);
   }
 
   uploadSlot(): Observable<ScanLink> {
