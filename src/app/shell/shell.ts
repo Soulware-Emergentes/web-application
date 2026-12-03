@@ -164,11 +164,13 @@ export class Shell {
   private readonly roles = inject(Roles);
 
   /**
-   * The views the person can move between; a field agent also has the follow-up visits they hand field
-   * sheets in for, and an assistant every follow-up visit in POI.
+   * The views the person can move between; a field agent also has the plot map and the follow-up visits
+   * they hand field sheets in for, and an assistant every follow-up visit in POI.
    */
   protected readonly views = computed(() => [
-    { path: '/map', label: 'shell.map', icon: '/icons/map.svg' },
+    ...(this.roles.active() === 'field-agent'
+      ? [{ path: '/map', label: 'shell.map', icon: '/icons/map.svg' }]
+      : []),
     ...(['field-agent', 'general-management-assistant'].includes(this.roles.active() ?? '')
       ? [{ path: '/follow-ups', label: 'shell.followUps', icon: '/icons/follow-ups.svg' }]
       : []),
