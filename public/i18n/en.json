@@ -44,6 +44,8 @@
     "map": "Map",
     "collapseNavigation": "Collapse menu",
     "expandNavigation": "Expand menu",
+    "openNavigation": "Open menu",
+    "closeNavigation": "Close menu",
     "fieldSheets": "Field sheets",
     "followUps": "Follow-up visits"
   },
