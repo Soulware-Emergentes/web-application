@@ -27,10 +27,13 @@
     "message": "For your security, sessions end after a while. Sign in again to continue where you left off.",
     "signIn": "Sign in again"
   },
-  "tokenDetails": {
-    "title": "Your session",
-    "idToken": "ID token",
-    "accessToken": "Access token",
+  "roles": {
+    "field-agent": "Field agent",
+    "general-management-assistant": "General management assistant"
+  },
+  "account": {
+    "language": "Language",
+    "switchLanguage": "Switch to {{language}}",
     "signOut": "Sign out"
   },
   "splash": {
@@ -39,9 +42,10 @@
   "shell": {
     "navigation": "Navigation",
     "map": "Map",
-    "session": "Session",
     "collapseNavigation": "Collapse menu",
     "expandNavigation": "Expand menu",
+    "openNavigation": "Open menu",
+    "closeNavigation": "Close menu",
     "fieldSheets": "Field sheets",
     "followUps": "Follow-up visits"
   },
@@ -269,10 +273,18 @@
     },
     "readMark": "Read from the PDF",
     "correctedMark": "Corrected",
+    "rejectedTitle": "Rejected, no evaluation confirmed",
+    "rejectedDetail": "General management rejected it without confirming any of its data. The field agent submits a corrected evaluation as a new field sheet for the same task.",
     "notEvaluatedTitle": "Not evaluated yet",
     "notEvaluated": "General management fills in the evaluation when they review the field sheet against its PDF.",
     "noSuppliesUsed": "None",
     "reviewDate": "Reviewed",
+    "statusInfo": "What this status means",
+    "confirmedTitle": "Confirmed evaluation",
+    "reviewedOn": "Reviewed {{date}}",
+    "supplyColumn": "Supply",
+    "amountColumn": "Amount",
+    "unitColumn": "Unit",
     "taskCode": "Task",
     "submissionDate": "Submitted",
     "beneficiaryDocument": "Beneficiary document",

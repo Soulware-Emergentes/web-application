@@ -27,10 +27,13 @@
     "message": "Por tu seguridad, las sesiones terminan después de un tiempo. Inicia sesión de nuevo para continuar donde te quedaste.",
     "signIn": "Iniciar sesión de nuevo"
   },
-  "tokenDetails": {
-    "title": "Tu sesión",
-    "idToken": "Token de identidad",
-    "accessToken": "Token de acceso",
+  "roles": {
+    "field-agent": "Agente de campo",
+    "general-management-assistant": "Asistente de gerencia general"
+  },
+  "account": {
+    "language": "Idioma",
+    "switchLanguage": "Cambiar a {{language}}",
     "signOut": "Cerrar sesión"
   },
   "splash": {
@@ -39,9 +42,10 @@
   "shell": {
     "navigation": "Navegación",
     "map": "Mapa",
-    "session": "Sesión",
     "collapseNavigation": "Contraer menú",
     "expandNavigation": "Expandir menú",
+    "openNavigation": "Abrir menú",
+    "closeNavigation": "Cerrar menú",
     "fieldSheets": "Fichas",
     "followUps": "Visitas de seguimiento"
   },
@@ -269,10 +273,18 @@
     },
     "readMark": "Leído del PDF",
     "correctedMark": "Corregido",
+    "rejectedTitle": "Rechazada, sin evaluación confirmada",
+    "rejectedDetail": "Gerencia general la rechazó sin confirmar ninguno de sus datos. El agente de campo envía una evaluación corregida como una ficha nueva para la misma tarea.",
     "notEvaluatedTitle": "Aún sin evaluar",
     "notEvaluated": "Gerencia general completa la evaluación cuando revisa la ficha contra su PDF.",
     "noSuppliesUsed": "Ninguno",
     "reviewDate": "Revisada",
+    "statusInfo": "Qué significa este estado",
+    "confirmedTitle": "Evaluación confirmada",
+    "reviewedOn": "Revisada el {{date}}",
+    "supplyColumn": "Insumo",
+    "amountColumn": "Cantidad",
+    "unitColumn": "Unidad",
     "taskCode": "Tarea",
     "submissionDate": "Subida",
     "beneficiaryDocument": "Documento del beneficiario",
