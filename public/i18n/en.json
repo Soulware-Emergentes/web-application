@@ -27,10 +27,13 @@
     "message": "For your security, sessions end after a while. Sign in again to continue where you left off.",
     "signIn": "Sign in again"
   },
-  "tokenDetails": {
-    "title": "Your session",
-    "idToken": "ID token",
-    "accessToken": "Access token",
+  "roles": {
+    "field-agent": "Field agent",
+    "general-management-assistant": "General management assistant"
+  },
+  "account": {
+    "language": "Language",
+    "switchLanguage": "Switch to {{language}}",
     "signOut": "Sign out"
   },
   "splash": {
@@ -39,7 +42,6 @@
   "shell": {
     "navigation": "Navigation",
     "map": "Map",
-    "session": "Session",
     "collapseNavigation": "Collapse menu",
     "expandNavigation": "Expand menu",
     "fieldSheets": "Field sheets",

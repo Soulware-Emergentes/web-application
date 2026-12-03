@@ -27,10 +27,13 @@
     "message": "Por tu seguridad, las sesiones terminan después de un tiempo. Inicia sesión de nuevo para continuar donde te quedaste.",
     "signIn": "Iniciar sesión de nuevo"
   },
-  "tokenDetails": {
-    "title": "Tu sesión",
-    "idToken": "Token de identidad",
-    "accessToken": "Token de acceso",
+  "roles": {
+    "field-agent": "Agente de campo",
+    "general-management-assistant": "Asistente de gerencia general"
+  },
+  "account": {
+    "language": "Idioma",
+    "switchLanguage": "Cambiar a {{language}}",
     "signOut": "Cerrar sesión"
   },
   "splash": {
@@ -39,7 +42,6 @@
   "shell": {
     "navigation": "Navegación",
     "map": "Mapa",
-    "session": "Sesión",
     "collapseNavigation": "Contraer menú",
     "expandNavigation": "Expandir menú",
     "fieldSheets": "Fichas",

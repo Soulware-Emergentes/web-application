@@ -7,12 +7,13 @@ import { Roles } from '../identity/roles';
 import { Session } from '../identity/session';
 import { SessionEndedDialog } from '../identity/session-ended-dialog';
 import { SessionEndingNotice } from '../identity/session-ending-notice';
+import { AccountPanel } from './account-panel';
 import { Sidebar } from './sidebar';
 
 /** Where a signed-in person works: a sidebar to move between views, and the view. It warns them before their session ends, and tells them when it has. */
 @Component({
   selector: 'app-shell',
-  imports: [NgOptimizedImage, RouterLink, RouterLinkActive, RouterOutlet, SessionEndingNotice, TranslocoPipe],
+  imports: [AccountPanel, NgOptimizedImage, RouterLink, RouterLinkActive, RouterOutlet, SessionEndingNotice, TranslocoPipe],
   host: { class: 'flex h-screen' },
   template: `
     @let open = sidebar.isOpen();
@@ -52,6 +53,8 @@ import { Sidebar } from './sidebar';
           }
         </div>
       </div>
+
+      <app-account-panel [open]="open" />
 
       <button
         type="button"
@@ -105,6 +108,5 @@ export class Shell {
       ? [{ path: '/follow-ups', label: 'shell.followUps', icon: '/icons/follow-ups.svg' }]
       : []),
     { path: '/field-sheets', label: 'shell.fieldSheets', icon: '/icons/field-sheets.svg' },
-    { path: '/session', label: 'shell.session', icon: '/icons/session.svg' },
   ]);
 }

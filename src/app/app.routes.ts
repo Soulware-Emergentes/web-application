@@ -46,10 +46,6 @@ export const routes: Routes = [
         path: 'field-sheets/:id',
         loadComponent: () => import('./field-sheets/field-sheet-review').then((m) => m.FieldSheetReview),
       },
-      {
-        path: 'session',
-        loadComponent: () => import('./token-details/token-details').then((m) => m.TokenDetails),
-      },
     ],
   },
 ];
