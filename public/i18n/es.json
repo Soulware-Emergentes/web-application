@@ -271,6 +271,8 @@
     },
     "readMark": "Leído del PDF",
     "correctedMark": "Corregido",
+    "rejectedTitle": "Rechazada, sin evaluación confirmada",
+    "rejectedDetail": "Gerencia general la rechazó sin confirmar ninguno de sus datos. El agente de campo envía una evaluación corregida como una ficha nueva para la misma tarea.",
     "notEvaluatedTitle": "Aún sin evaluar",
     "notEvaluated": "Gerencia general completa la evaluación cuando revisa la ficha contra su PDF.",
     "noSuppliesUsed": "Ninguno",

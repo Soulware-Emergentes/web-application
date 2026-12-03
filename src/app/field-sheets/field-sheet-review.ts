@@ -264,6 +264,22 @@ function emptySupply(): Review['supplies'][number] {
                   }
                 </div>
               </section>
+            } @else if (sheet.status === 'REJECTED') {
+              <div class="flex flex-1 flex-col items-center justify-center gap-sm rounded-md border border-status-error bg-status-error-subtle px-xl py-2xl text-center">
+                <span class="grid size-12 place-items-center rounded-full bg-bg-surface text-status-error-text" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M9 9l6 6M15 9l-6 6" />
+                  </svg>
+                </span>
+                <p class="text-label-md text-status-error-text">{{ 'fieldSheetReview.rejectedTitle' | transloco }}</p>
+                @if (sheet.reviewDate) {
+                  <p class="text-caption text-status-error-text">
+                    {{ 'fieldSheetReview.reviewedOn' | transloco: { date: (sheet.reviewDate | date: 'yyyy-MM-dd HH:mm') } }}
+                  </p>
+                }
+                <p class="max-w-96 text-body-sm text-text-secondary">{{ 'fieldSheetReview.rejectedDetail' | transloco }}</p>
+              </div>
             } @else {
               <div class="flex flex-1 flex-col items-center justify-center gap-sm rounded-md border border-dashed border-border-strong bg-bg-muted px-xl py-2xl text-center">
                 <img ngSrc="/icons/field-sheets.svg" width="28" height="28" alt="" class="brightness-0 opacity-40" />
